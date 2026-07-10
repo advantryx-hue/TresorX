@@ -1,0 +1,3611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrésorX — Suivi financier du groupe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAEEE9;
+    --surface:#FFFFFF;
+    --surface-2:#F4F6F2;
+    --ink:#1C2521;
+    --ink-soft:#5B6B62;
+    --ink-faint:#8B9A91;
+    --border:#D7DEDA;
+    --border-strong:#C2CBC5;
+    --accent:#2B6E63;
+    --accent-ink:#1F4F47;
+    --accent-soft:#DCEAE6;
+    --pharma:#2F8F7A;
+    --pharma-soft:#DDEFE9;
+    --textile:#C77B2E;
+    --textile-soft:#F7E8D4;
+    --generale:#4A5A8C;
+    --generale-soft:#E4E7F3;
+    --positive:#2F8F5A;
+    --positive-soft:#E1F2E7;
+    --negative:#B5483D;
+    --negative-soft:#F8E6E2;
+    --warning:#B8862E;
+    --warning-soft:#FBF0D9;
+    --radius:10px;
+    --radius-sm:6px;
+    --shadow:0 1px 2px rgba(28,37,33,.05), 0 6px 20px rgba(28,37,33,.05);
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'IBM Plex Sans',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-body);
+    background:var(--bg);
+    color:var(--ink);
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-soft);}
+
+  a{color:var(--accent-ink);}
+
+  /* ---------- Layout shell ---------- */
+  .app{display:flex;min-height:100vh;}
+
+  .sidebar{
+    width:236px;
+    flex-shrink:0;
+    background:var(--ink);
+    color:#EDF2EE;
+    display:flex;
+    flex-direction:column;
+    padding:22px 16px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:6px 10px 22px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    margin-bottom:18px;
+  }
+  .brand .mark{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:.01em;
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+  }
+  .brand .mark .x{color:var(--pharma);}
+  .brand .sub{
+    font-size:11px;
+    color:#A9BDB3;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-family:var(--font-mono);
+  }
+
+  .nav{display:flex;flex-direction:column;gap:4px;flex:1;}
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 12px;
+    border-radius:var(--radius-sm);
+    color:#CBD8D1;
+    cursor:pointer;
+    font-size:13.5px;
+    font-weight:500;
+    border:1px solid transparent;
+    transition:background .12s ease, color .12s ease;
+    user-select:none;
+  }
+  .nav-item .ic{
+    width:18px;height:18px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .nav-item .ic svg{width:18px;height:18px;}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+  .nav-item.active{
+    background:rgba(255,255,255,.08);
+    color:#fff;
+    border-color:rgba(255,255,255,.08);
+  }
+  .nav-item.active .ic{color:var(--pharma);}
+  .nav-count{
+    margin-left:auto;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:#8FA69C;
+    background:rgba(255,255,255,.06);
+    padding:1px 6px;
+    border-radius:20px;
+  }
+  .nav-count.alert{color:var(--warning);background:rgba(184,134,46,.18);}
+
+  .sidebar-foot{
+    border-top:1px solid rgba(255,255,255,.1);
+    padding-top:14px;
+    margin-top:14px;
+    font-size:11px;
+    color:#8FA69C;
+    font-family:var(--font-mono);
+    line-height:1.6;
+  }
+
+  .main{
+    flex:1;
+    min-width:0;
+    padding:26px 34px 60px;
+  }
+
+  /* ---------- Topbar / ticker ---------- */
+  .topbar{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .topbar h1{
+    font-family:var(--font-display);
+    font-size:26px;
+    font-weight:600;
+    margin:0 0 4px;
+    letter-spacing:-.01em;
+  }
+  .topbar .lead{
+    color:var(--ink-soft);
+    font-size:13px;
+    margin:0;
+    max-width:46ch;
+  }
+  .ticker{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .ticker .chip{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:9px 16px;
+    min-width:118px;
+    box-shadow:var(--shadow);
+  }
+  .ticker .chip .lbl{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    color:var(--ink-faint);
+    font-family:var(--font-mono);
+    margin-bottom:3px;
+  }
+  .ticker .chip .val{
+    font-family:var(--font-mono);
+    font-size:18px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.01em;
+  }
+  .ticker .chip.recette .val{color:var(--positive);}
+  .ticker .chip.depense .val{color:var(--negative);}
+  .ticker .chip.solde .val{color:var(--ink);}
+  .ticker .chip.alerte .val{color:var(--warning);}
+
+  /* ---------- Sections ---------- */
+  .section{display:none;}
+  .section.active{display:block;}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 20px;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .panel-head h2{
+    font-family:var(--font-display);
+    font-size:16px;
+    font-weight:600;
+    margin:0;
+  }
+  .panel-head .desc{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:2px 0 0;
+  }
+  .panel-body{padding:18px 20px;}
+  .panel-body.flush{padding:0;}
+
+  /* ---------- Buttons & form controls ---------- */
+  button{font-family:inherit;}
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--font-body);
+    font-size:13px;
+    font-weight:500;
+    padding:8px 14px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--border-strong);
+    background:var(--surface);
+    color:var(--ink);
+    cursor:pointer;
+    transition:background .12s ease, border-color .12s ease, transform .04s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{background:var(--surface-2);}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn-primary:hover{background:var(--accent-ink);}
+  .btn-ghost{border-color:transparent;background:transparent;}
+  .btn-ghost:hover{background:var(--surface-2);}
+  .btn-danger{color:var(--negative);border-color:var(--negative-soft);}
+  .btn-danger:hover{background:var(--negative-soft);}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
+
+  label{font-size:12px;font-weight:500;color:var(--ink-soft);display:block;margin-bottom:4px;}
+  input,select,textarea{
+    font-family:var(--font-body);
+    font-size:13px;
+    padding:8px 10px;
+    border:1px solid var(--border-strong);
+    border-radius:var(--radius-sm);
+    background:var(--surface);
+    color:var(--ink);
+    width:100%;
+  }
+  input:focus,select:focus,textarea:focus,button:focus-visible,.nav-item:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  input[type=number]{font-family:var(--font-mono);}
+  .field{margin-bottom:12px;}
+  .field-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .field-row > .field{flex:1;min-width:150px;}
+  .hint{font-size:11.5px;color:var(--ink-faint);margin-top:3px;}
+
+  /* ---------- Tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:var(--ink-faint);
+    font-weight:500;
+    padding:10px 14px;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+    position:sticky;top:0;background:var(--surface);
+  }
+  tbody td{
+    padding:10px 14px;
+    border-bottom:1px solid var(--border);
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--surface-2);}
+  .table-wrap{overflow:auto;max-height:560px;}
+  .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+  .mono{font-family:var(--font-mono);}
+  .muted{color:var(--ink-faint);}
+  .nowrap{white-space:nowrap;}
+  td.amt-debit{color:var(--negative);}
+  td.amt-credit{color:var(--positive);}
+  .month-row-header td{background:var(--surface-2);font-weight:600;font-family:var(--font-display);font-size:13px;}
+  .monthly-total td{border-top:2px solid var(--border-strong);font-weight:600;}
+
+  /* ---------- Stamps / badges (signature element) ---------- */
+  .stamp{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    padding:3px 8px;
+    border:1.5px solid currentColor;
+    border-radius:4px;
+    transform:rotate(-1.2deg);
+    line-height:1.4;
+    white-space:nowrap;
+  }
+  .stamp.pharma{color:var(--pharma);background:var(--pharma-soft);}
+  .stamp.textile{color:var(--textile);background:var(--textile-soft);}
+  .stamp.generale{color:var(--generale);background:var(--generale-soft);}
+  .stamp.vide{
+    color:var(--ink-faint);
+    background:repeating-linear-gradient(135deg, var(--surface-2) 0 6px, var(--surface) 6px 12px);
+    border-style:dashed;
+    border-color:var(--border-strong);
+  }
+
+  .pill{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;font-weight:500;
+    padding:3px 9px;border-radius:20px;
+    background:var(--surface-2);color:var(--ink-soft);
+    border:1px solid var(--border);
+  }
+  .pill.client{background:var(--positive-soft);color:#206B40;border-color:transparent;}
+  .pill.fournisseur{background:var(--negative-soft);color:#8E3A30;border-color:transparent;}
+  .pill.employe{background:var(--generale-soft);color:var(--generale);border-color:transparent;}
+  .pill.warn{background:var(--warning-soft);color:var(--warning);border-color:transparent;}
+
+  .row-flag{
+    border-left:4px solid var(--border-strong);
+  }
+  .row-flag.pharma{border-left-color:var(--pharma);}
+  .row-flag.textile{border-left-color:var(--textile);}
+  .row-flag.generale{border-left-color:var(--generale);}
+  .row-flag.vide{
+    border-left:4px dashed var(--border-strong);
+  }
+
+  /* ---------- Empty states ---------- */
+  .empty{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--ink-soft);
+  }
+  .empty .big{
+    font-family:var(--font-display);
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .empty p{margin:4px 0;font-size:12.5px;max-width:46ch;margin-left:auto;margin-right:auto;}
+
+  /* ---------- Dashboard bars ---------- */
+  .bar-row{
+    display:grid;
+    grid-template-columns:140px 1fr 96px;
+    align-items:center;
+    gap:14px;
+    padding:9px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .bar-row:last-child{border-bottom:none;}
+  .bar-row .name{font-size:13px;font-weight:500;}
+  .bar-track{
+    height:8px;border-radius:6px;background:var(--surface-2);
+    overflow:hidden;border:1px solid var(--border);
+  }
+  .bar-fill{height:100%;border-radius:6px;}
+  .bar-row .amt{font-family:var(--font-mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+  .stat-card{
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    background:var(--surface-2);
+  }
+  .stat-card .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);font-family:var(--font-mono);margin-bottom:6px;}
+  .stat-card .val{font-family:var(--font-mono);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;}
+
+  /* ---------- Tabs (sub-navigation) ---------- */
+  .subtabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .subtab{
+    padding:6px 13px;border-radius:20px;font-size:12.5px;font-weight:500;
+    border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .subtab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(28,37,33,.45);
+    display:none;align-items:center;justify-content:center;
+    z-index:100;padding:20px;
+  }
+  .modal-bg.open{display:flex;}
+  .modal{
+    background:var(--surface);
+    border-radius:var(--radius);
+    width:100%;max-width:620px;
+    max-height:90vh;overflow:auto;
+    box-shadow:0 12px 40px rgba(28,37,33,.25);
+  }
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 20px;border-bottom:1px solid var(--border);
+    position:sticky;top:0;background:var(--surface);
+  }
+  .modal-head h3{font-family:var(--font-display);font-size:16px;margin:0;font-weight:600;}
+  .modal-body{padding:18px 20px;}
+  .modal-foot{
+    padding:14px 20px;border-top:1px solid var(--border);
+    display:flex;justify-content:flex-end;gap:8px;
+    position:sticky;bottom:0;background:var(--surface);
+  }
+  .close-x{
+    border:none;background:transparent;font-size:20px;line-height:1;cursor:pointer;
+    color:var(--ink-faint);padding:4px;
+  }
+  .close-x:hover{color:var(--ink);}
+
+  /* ---------- Detail field rows (per-category breakdown) ---------- */
+  .detail-grid{
+    border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:12px;background:var(--surface-2);margin-top:6px;
+  }
+  .detail-grid .drow{
+    display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;margin-bottom:8px;
+  }
+  .detail-grid .drow:last-child{margin-bottom:0;}
+  .detail-grid .dlabel{font-size:12.5px;}
+  .detail-total{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-strong);
+    font-family:var(--font-mono);font-size:12px;
+  }
+  .detail-total.match{color:var(--positive);}
+  .detail-total.mismatch{color:var(--warning);}
+
+  /* ---------- Import box ---------- */
+  .dropzone{
+    border:2px dashed var(--border-strong);border-radius:var(--radius);
+    padding:26px;text-align:center;color:var(--ink-soft);
+    background:var(--surface-2);
+  }
+  .dropzone.drag{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);}
+  .dropzone .big{font-family:var(--font-display);font-weight:600;color:var(--ink);font-size:14px;margin-bottom:4px;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--radius-sm);
+    font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2);
+    opacity:0;transition:opacity .2s ease, transform .2s ease;
+    z-index:200;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ---------- Misc helpers ---------- */
+  .flex{display:flex;align-items:center;gap:8px;}
+  .flex-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .grow{flex:1;}
+  .mt-0{margin-top:0;}
+  .mb-0{margin-bottom:0;}
+  .small{font-size:12px;}
+  .center{text-align:center;}
+  .ic-btn{
+    width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+    border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);
+    cursor:pointer;color:var(--ink-soft);
+  }
+  .ic-btn:hover{background:var(--surface-2);color:var(--ink);}
+  .ic-btn svg{width:14px;height:14px;}
+
+  .cat-card{
+    border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;
+    background:var(--surface-2);
+  }
+  .cat-card .cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+  .cat-card .cat-title{font-family:var(--font-display);font-weight:600;font-size:14px;}
+  .subcat-list,.detailfield-list{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
+  .tagchip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--surface);border:1px solid var(--border-strong);
+    border-radius:20px;padding:4px 10px;font-size:12px;
+  }
+  .tagchip button{border:none;background:none;color:var(--ink-faint);cursor:pointer;font-size:13px;padding:0;line-height:1;}
+  .tagchip button:hover{color:var(--negative);}
+  .inline-add{display:flex;gap:6px;}
+  .inline-add input{flex:1;}
+
+  @media (max-width: 880px){
+    .sidebar{position:fixed;left:-260px;transition:left .2s ease;z-index:50;box-shadow:0 0 0 100vw rgba(0,0,0,0);}
+    .sidebar.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.3);}
+    .main{padding:18px 16px 60px;}
+    .menu-btn{display:flex;}
+    .bar-row{grid-template-columns:96px 1fr 80px;}
+  }
+  .menu-btn{
+    display:none;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:var(--radius-sm);
+    border:1px solid var(--border-strong);background:var(--surface);
+    cursor:pointer;margin-bottom:12px;
+  }
+
+  /* Login screen */
+  .login-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:40px 36px;max-width:400px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.12);}
+  .login-card .mark{font-size:28px;text-align:center;margin-bottom:4px;}
+  .login-card .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px;}
+  .login-card .field{margin-bottom:14px;}
+  .login-error{color:var(--negative);background:var(--negative-soft);border:1px solid #f5c6c0;border-radius:6px;padding:8px 12px;font-size:12px;margin-bottom:12px;}
+  /* User badge in sidebar */
+  .user-badge{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 8px 6px;border-radius:8px;background:rgba(255,255,255,.06);}
+  .user-badge .avatar{width:32px;height:32px;border-radius:50%;background:var(--pharma);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+  .user-badge .uname{font-size:13px;color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-badge .urole{font-size:11px;color:rgba(255,255,255,.5);}
+  .user-badge .logout-btn{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;padding:4px;flex-shrink:0;}
+  .user-badge .logout-btn:hover{color:#fff;}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="loginWrap" style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:6px;">
+      <span style="display:inline-block;background:var(--pharma);color:#fff;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 12px;border-radius:6px;">AdvantryX Group</span>
+    </div>
+    <div class="mark">Trésor<span class="x" style="color:var(--pharma);">X</span></div>
+    <div class="sub">Groupe · Suivi financier</div>
+    <div class="login-error" id="loginError" style="display:none;"></div>
+    <div class="field">
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" placeholder="prenom.nom@advantryx.com">
+    </div>
+    <div class="field">
+      <label for="loginPwd">Mot de passe</label>
+      <input type="password" id="loginPwd" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" id="loginBtn" type="button" style="width:100%;padding:11px;font-size:15px;">Se connecter</button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">Mot de passe par défaut : <strong>password</strong></p>
+  </div>
+</div>
+
+<div class="app" id="appShell" style="display:none;">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="mark">Trésor<span class="x">X</span></div>
+      <div class="sub">Groupe · Suivi financier</div>
+    </div>
+    <div class="user-badge" id="userBadge">
+      <div class="avatar" id="userAvatar">?</div>
+      <div>
+        <div class="uname" id="userName">—</div>
+        <div class="urole" id="userRole">—</div>
+      </div>
+      <button class="logout-btn" id="logoutBtn" title="Déconnexion">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-section="dashboard">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span>
+        <span>Tableau de bord</span>
+      </div>
+      <div class="nav-item" data-section="transactions">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg></span>
+        <span>Transactions</span>
+        <span class="nav-count alert" id="nav-unalloc">0</span>
+      </div>
+      <div class="nav-item" data-section="tiers">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><circle cx="17" cy="7" r="2.6"/><path d="M16 13.8c2.9.3 5 2.3 5 5.2"/></svg></span>
+        <span>Tiers / RH</span>
+        <span class="nav-count" id="nav-tiers-count">0</span>
+      </div>
+      <div class="nav-item" data-section="categories">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2.5h6.5A2.5 2.5 0 0 1 21 9v8.5A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
+        <span>Catégories</span>
+      </div>
+      <div class="nav-item" data-section="export">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+        <span>Export &amp; Réglages</span>
+      </div>
+      <div class="nav-item" data-section="users" id="nav-users" style="display:none;">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span>Utilisateurs</span>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      Import hebdomadaire du relevé<br>
+      banque → allocation → export.<br>
+      <span id="sidebar-period">—</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <button class="menu-btn" id="menuBtn" aria-label="Ouvrir le menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+
+    <div class="topbar">
+      <div>
+        <h1 id="page-title">Tableau de bord</h1>
+        <p class="lead" id="page-lead">Vue d'ensemble des recettes et dépenses du groupe, toutes entités confondues.</p>
+      </div>
+      <div class="ticker">
+        <div class="chip recette">
+          <div class="lbl">Recettes</div>
+          <div class="val" id="tk-recettes">0,000</div>
+        </div>
+        <div class="chip depense">
+          <div class="lbl">Dépenses</div>
+          <div class="val" id="tk-depenses">0,000</div>
+        </div>
+        <div class="chip solde">
+          <div class="lbl">Solde</div>
+          <div class="val" id="tk-solde">0,000</div>
+        </div>
+        <div class="chip alerte">
+          <div class="lbl">Non alloué</div>
+          <div class="val" id="tk-nonalloue">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="section active" id="section-dashboard">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Filtres</h2>
+            <p class="desc">Filtrez le tableau de bord par période et/ou par tiers.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="flex" style="flex-wrap:wrap;gap:12px;">
+            <div class="field" style="margin-bottom:0;min-width:140px;">
+              <label for="dash-date-from" class="small">Du</label>
+              <input type="date" id="dash-date-from">
+            </div>
+            <div class="field" style="margin-bottom:0;min-width:140px;">
+              <label for="dash-date-to" class="small">Au</label>
+              <input type="date" id="dash-date-to">
+            </div>
+            <div class="field" style="margin-bottom:0;min-width:200px;">
+              <label for="dash-entity-filter" class="small">Tiers (client / fourn. / employé)</label>
+              <select id="dash-entity-filter"><option value="">Tous les tiers</option></select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-sm" id="dash-clear-filters" type="button">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Synthèse</h2>
+            <p class="desc" id="dash-stats-desc">Montants en TND.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="stat-grid" id="dash-stats"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Évolution mensuelle par secteur</h2>
+            <p class="desc">Dépenses et recettes ventilées par mois et par secteur d'activité.</p>
+          </div>
+        </div>
+        <div class="panel-body flush">
+          <div class="table-wrap" id="dash-monthly-table"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Répartition par secteur</h2>
+            <p class="desc">Dépenses allouées, par secteur d'activité du groupe.</p>
+          </div>
+        </div>
+        <div class="panel-body" id="dash-sector-bars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Répartition par catégorie</h2>
+            <p class="desc">Top des catégories de dépenses allouées.</p>
+          </div>
+          <div class="subtabs" id="dash-cat-filter"></div>
+        </div>
+        <div class="panel-body" id="dash-cat-bars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>À allouer</h2>
+            <p class="desc">Lignes importées sans secteur / catégorie.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="dash-goto-transactions">Aller aux transactions</button>
+        </div>
+        <div class="panel-body flush">
+          <div class="table-wrap" id="dash-unalloc-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRANSACTIONS ================= -->
+    <section class="section" id="section-transactions">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Importer un relevé bancaire</h2>
+            <p class="desc">Chaque semaine : déposez l'export de la banque (.xls/.csv/.txt — copier-coller fonctionne aussi).</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="dropzone" id="dropzone">
+            <div class="big">Déposez le fichier ici, ou cliquez pour le choisir</div>
+            <p class="small mt-0">Colonnes attendues : Date Opération · Date valeur · Opération · Référence · Débit · Crédit</p>
+            <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.xls" style="display:none">
+            <button class="btn btn-primary btn-sm" id="browseBtn" type="button">Choisir un fichier</button>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <label for="pasteArea">Ou collez le contenu du relevé</label>
+            <textarea id="pasteArea" rows="4" placeholder="Date Opération	Date valeur	Opération	Référence	Débit	Crédit&#10;11/06/2026	11/06/2026	FRAIS PDL...	CHG...	0,500	"></textarea>
+          </div>
+          <div class="flex">
+            <button class="btn btn-primary" id="importBtn" type="button">Importer les lignes</button>
+            <span class="small muted" id="importStatus"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Transactions</h2>
+            <p class="desc" id="trx-count-desc">0 ligne</p>
+          </div>
+          <div class="flex" style="flex-wrap:wrap;gap:8px;">
+            <input type="date" id="trxDateFrom" title="Date début" style="width:auto;">
+            <input type="date" id="trxDateTo" title="Date fin" style="width:auto;">
+            <select id="filterStatus" style="width:auto;">
+              <option value="all">Toutes</option>
+              <option value="unalloc">Non allouées</option>
+              <option value="alloc">Allouées</option>
+            </select>
+            <select id="filterSector" style="width:auto;">
+              <option value="all">Tous secteurs</option>
+            </select>
+            <select id="filterType" style="width:auto;">
+              <option value="all">Débit &amp; Crédit</option>
+              <option value="debit">Débit (dépenses)</option>
+              <option value="credit">Crédit (recettes)</option>
+            </select>
+            <input type="search" id="filterSearch" placeholder="Rechercher…" style="width:160px;">
+          </div>
+        </div>
+        <div class="panel-body flush">
+          <div class="table-wrap" id="trx-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TIERS ================= -->
+    <section class="section" id="section-tiers">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Clients, Fournisseurs &amp; Employés</h2>
+            <p class="desc" id="tiers-count-desc">0 tiers</p>
+          </div>
+          <div class="flex">
+            <div class="subtabs" id="tiers-filter">
+              <div class="subtab active" data-type="all">Tous</div>
+              <div class="subtab" data-type="client">Clients</div>
+              <div class="subtab" data-type="fournisseur">Fournisseurs</div>
+              <div class="subtab" data-type="employe">Employés</div>
+            </div>
+            <input type="search" id="tiersSearch" placeholder="Rechercher…" style="width:160px;">
+            <button class="btn btn-sm" id="importTiersBtn" type="button">Importer CSV</button>
+            <button class="btn btn-primary btn-sm" id="addTiersBtn" type="button">+ Ajouter</button>
+          </div>
+        </div>
+        <div class="panel-body flush">
+          <div class="table-wrap" id="tiers-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CATEGORIES ================= -->
+    <section class="section" id="section-categories">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Secteurs, catégories &amp; sous-catégories</h2>
+            <p class="desc">Chaque secteur a ses propres catégories. Une catégorie peut avoir des sous-catégories et des champs de détail (ex. Logement, Per diem pour « Déplacement »).</p>
+          </div>
+          <div class="subtabs" id="cat-sector-tabs"></div>
+        </div>
+        <div class="panel-body">
+          <div id="cat-list"></div>
+          <div class="inline-add" style="margin-top:6px;max-width:420px;">
+            <input type="text" id="newCatName" placeholder="Nouvelle catégorie pour ce secteur…">
+            <button class="btn btn-primary btn-sm" id="addCatBtn" type="button">+ Catégorie</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Secteurs du groupe</h2>
+            <p class="desc">Les trois pôles d'activité. Vous pouvez en ajouter d'autres si besoin (ex. une nouvelle filiale).</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="sector-list" class="subcat-list" style="margin-bottom:12px;"></div>
+          <div class="inline-add" style="max-width:420px;">
+            <input type="text" id="newSectorName" placeholder="Nom du nouveau secteur…">
+            <button class="btn btn-sm" id="addSectorBtn" type="button">+ Secteur</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EXPORT & RÉGLAGES ================= -->
+    <section class="section" id="section-export">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>🔗 Connexion Google Sheets</h2>
+            <p class="desc">Connectez TrésorX à un Google Sheet pour synchroniser transactions, tiers et utilisateurs.</p>
+          </div>
+          <button class="btn btn-sm" id="btnSyncGS" type="button" style="display:none;">🔄 Synchroniser</button>
+        </div>
+        <div class="panel-body">
+          <div class="field" style="max-width:560px;">
+            <label for="cfgGsUrl">URL Apps Script (/exec)</label>
+            <input type="text" id="cfgGsUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="flex" style="gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnConnectGS" type="button">✅ Tester & Connecter</button>
+            <button class="btn" id="btnDisconnectGS" type="button">🔌 Déconnecter</button>
+          </div>
+          <div id="gsStatus" class="small" style="margin-top:10px;"></div>
+          <div id="gsAlert" style="display:none;margin-top:10px;padding:10px 14px;border-radius:6px;font-size:13px;"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Exporter (CSV / JSON)</h2>
+            <p class="desc">Exports manuels pour archivage ou analyse externe.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="field-row">
+            <div class="field">
+              <button class="btn btn-primary" id="exportTrxCsv" type="button">Exporter les transactions (CSV)</button>
+              <p class="hint">Toutes les transactions avec secteur, catégorie, ventilation, tiers.</p>
+            </div>
+            <div class="field">
+              <button class="btn" id="exportTiersCsv" type="button">Exporter les tiers (CSV)</button>
+              <p class="hint">Clients, fournisseurs, employés au format CSV.</p>
+            </div>
+            <div class="field">
+              <button class="btn" id="exportAll" type="button">Exporter tout (JSON)</button>
+              <p class="hint">Sauvegarde complète : config + tiers + transactions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>Restaurer une sauvegarde</h2><p class="desc">Importez un fichier JSON exporté.</p></div></div>
+        <div class="panel-body">
+          <input type="file" id="restoreInput" accept=".json" style="max-width:320px;display:inline-block;">
+          <span class="small muted" id="restoreStatus"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>Données & réinitialisation</h2><p class="desc">Les données sont enregistrées automatiquement.</p></div></div>
+        <div class="panel-body flex">
+          <button class="btn btn-danger" id="resetData" type="button">Réinitialiser la configuration par défaut</button>
+          <button class="btn btn-danger" id="wipeData" type="button">Tout effacer (base vide)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= UTILISATEURS ================= -->
+    <section class="section" id="section-users">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Gestion des utilisateurs</h2>
+            <p class="desc">Ajoutez des utilisateurs, définissez leurs rôles et assignez les secteurs visibles.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addUserBtn" type="button">+ Ajouter un utilisateur</button>
+        </div>
+        <div class="panel-body flush">
+          <div class="table-wrap" id="users-table"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Rôles disponibles</h2>
+            <p class="desc">Référence des permissions par rôle.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <table>
+            <thead><tr><th>Rôle</th><th>Secteurs visibles</th><th>Gérer tiers</th><th>Gérer catégories</th><th>Importer / Exporter</th><th>Gérer utilisateurs</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;">Propriétaire</td><td>Tous</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td style="font-weight:600;">Admin</td><td>Tous</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td style="font-weight:600;">Manager</td><td>Secteurs assignés</td><td>✓</td><td>Lecture seule</td><td>✓ (ses secteurs)</td><td>—</td></tr>
+              <tr><td style="font-weight:600;">Consultant</td><td>Secteurs assignés</td><td>Lecture seule</td><td>Lecture seule</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= ALLOCATION MODAL ================= -->
+<div class="modal-bg" id="allocModalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Allouer la transaction</h3>
+      <button class="close-x" data-close="allocModalBg" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" id="allocModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close="allocModalBg" type="button">Annuler</button>
+      <button class="btn btn-primary" id="allocSaveBtn" type="button">Enregistrer l'allocation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TIERS MODAL (add/edit) ================= -->
+<div class="modal-bg" id="tiersModalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="tiersModalTitle">Ajouter un tiers</h3>
+      <button class="close-x" data-close="tiersModalBg" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" id="tiersModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close="tiersModalBg" type="button">Annuler</button>
+      <button class="btn btn-danger" id="tiersDeleteBtn" type="button" style="margin-right:auto;display:none;">Supprimer</button>
+      <button class="btn btn-primary" id="tiersSaveBtn" type="button">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CSV IMPORT MODAL (tiers) ================= -->
+<div class="modal-bg" id="csvModalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Importer des tiers (CSV)</h3>
+      <button class="close-x" data-close="csvModalBg" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="small">Format attendu (séparateur <span class="mono">;</span>) — entête identique à l'export. Le champ <span class="mono">entityType</span> accepte : Client, Fournisseur, Employé.</p>
+      <p class="mono small" style="overflow:auto;white-space:nowrap;background:var(--surface-2);padding:8px;border-radius:6px;">entityType;title;firstName;lastName;companyName;displayName;reference;entityCode;email;phone;...</p>
+      <div class="field" style="margin-top:10px;">
+        <label for="csvFileInput">Choisir un fichier .csv</label>
+        <input type="file" id="csvFileInput" accept=".csv">
+      </div>
+      <div class="field">
+        <label for="csvPasteArea">…ou collez le contenu CSV</label>
+        <textarea id="csvPasteArea" rows="6"></textarea>
+      </div>
+      <p class="small muted" id="csvImportStatus"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="csvModalBg" type="button">Annuler</button>
+      <button class="btn btn-primary" id="csvImportBtn" type="button">Importer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ================= USER MODAL (add/edit) ================= -->
+<div class="modal-bg" id="userModalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="userModalTitle">Ajouter un utilisateur</h3>
+      <button class="close-x" data-close="userModalBg" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" id="userModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close="userModalBg" type="button">Annuler</button>
+      <button class="btn btn-danger" id="userDeleteBtn" type="button" style="margin-right:auto;display:none;">Supprimer</button>
+      <button class="btn btn-primary" id="userSaveBtn" type="button">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// TrésorX — configuration par défaut
+// ============================================================
+const DEFAULT_CONFIG = {
+  sectors: [
+    { id: 'pharma',   name: 'Pharma',   colorKey: 'pharma',   desc: 'CuraXai · PharMES' },
+    { id: 'textile',  name: 'Textile',  colorKey: 'textile',  desc: 'AdvantryX · DigiTex · DigiWire' },
+    { id: 'generale', name: 'Générale', colorKey: 'generale', desc: 'Groupe · transversal' }
+  ],
+  categories: [
+    // ---- Pharma ----
+    { id: 'pha-ventes',   sectorId: 'pharma', name: 'Ventes clients PharMES',
+      subcats: ['Licence / Abonnement', 'Déploiement & CSV', 'Formation'] },
+    { id: 'pha-dev',      sectorId: 'pharma', name: 'Développement & hébergement',
+      subcats: ['Hébergement serveur', 'Licences logicielles', 'Outils de développement'] },
+    { id: 'pha-qualite',  sectorId: 'pharma', name: 'Validation & qualité (CSV)',
+      subcats: ['Documentation GAMP5', 'Audit / certification'] },
+
+    // ---- Textile ----
+    { id: 'tex-achats',   sectorId: 'textile', name: 'Achats & approvisionnement',
+      subcats: ['Composants IoT (ESP32/BLE)', 'PCB & composants (JLCPCB/LCSC)', 'Matières premières', 'Équipement atelier'] },
+    { id: 'tex-ventes',   sectorId: 'textile', name: 'Ventes clients',
+      subcats: ['DigiTex — SaaS', 'DigiTex — One-Shot', 'DigiWire', 'Mission Kabo / Égypte'] },
+    { id: 'tex-presta',   sectorId: 'textile', name: 'Sous-traitance & prestataires',
+      subcats: ['Développement', 'Installation IoT', 'Maintenance'] },
+
+    // ---- Générale ----
+    { id: 'gen-salaires', sectorId: 'generale', name: 'Salaires & RH',
+      subcats: ['Salaire net', 'Charges sociales (CNSS)', 'Avance sur salaire', 'Prime'] },
+    { id: 'gen-deplacement', sectorId: 'generale', name: 'Déplacement & missions',
+      subcats: ['Logement', 'Per diem', 'Transport / Carburant', 'Restauration', 'Divers'] },
+    { id: 'gen-banque',   sectorId: 'generale', name: 'Frais bancaires & financiers',
+      subcats: ['Commission', 'Frais de virement', 'Frais de tenue de compte', 'Effet / Intérêts', 'TVA sur frais'] },
+    { id: 'gen-telecom',  sectorId: 'generale', name: 'Télécom & IT',
+      subcats: ['Internet / Mobile', 'Hébergement & cloud', 'Licences logicielles'] },
+    { id: 'gen-marketing', sectorId: 'generale', name: 'Marketing & communication',
+      subcats: ['Publicité digitale', 'Événements / Salons', 'Podcast Factory Reset', 'Site web'] },
+    { id: 'gen-honoraires', sectorId: 'generale', name: 'Services & honoraires',
+      subcats: ['Comptabilité', 'Juridique', 'Consulting'] },
+    { id: 'gen-impots',   sectorId: 'generale', name: 'Impôts & taxes',
+      subcats: ['TVA', 'Impôt sur les sociétés', 'Droit de timbre', 'CNSS patronale'] },
+    { id: 'gen-loyer',    sectorId: 'generale', name: 'Loyer & charges',
+      subcats: ['Loyer', 'Électricité / Eau', 'Entretien'] },
+    { id: 'gen-caisse',   sectorId: 'generale', name: 'Retraits & caisse',
+      subcats: ['Retrait espèces', 'Carte technologique', 'Divers'] },
+    { id: 'gen-apports',  sectorId: 'generale', name: 'Apports & financement',
+      subcats: ['Apport associé', 'Prêt bancaire', 'Subvention'] },
+    { id: 'gen-autres-recettes', sectorId: 'generale', name: 'Autres recettes',
+      subcats: ['Remboursement', 'Encaissement effet', 'Divers'] }
+  ]
+};
+
+const STORAGE_KEYS = {
+  config: 'tresorx-config-v1',
+  entities: 'tresorx-entities-v1',
+  transactions: 'tresorx-transactions-v1'
+};
+
+const EXTRA_SECTOR_PALETTE = ['#7C5CBF', '#3F8FBF', '#BF5C8E', '#5CA85C', '#A8763E'];
+
+// ============================================================
+// État de l'application
+// ============================================================
+const APP = { config: null, entities: [], transactions: [] };
+let currentSection = 'dashboard';
+let currentAllocTrxId = null;
+let currentTiersId = null;
+let currentCatSectorTab = null;
+let currentDashCatSector = 'all';
+let currentTiersTypeFilter = 'all';
+
+// ============================================================
+// Utilitaires génériques
+// ============================================================
+function genId(prefix) {
+  return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+}
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $all(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function parseAmount(str) {
+  if (str == null) return 0;
+  let s = String(str).trim();
+  if (s === '') return 0;
+  s = s.replace(/\s/g, '').replace(/[^0-9,.\-]/g, '');
+  if (s === '') return 0;
+  if (s.indexOf(',') !== -1) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function formatAmount(num, decimals) {
+  const d = decimals == null ? 3 : decimals;
+  const n = Number(num) || 0;
+  const neg = n < 0;
+  const fixed = Math.abs(n).toFixed(d);
+  const parts = fixed.split('.');
+  let intPart = parts[0];
+  let out = '';
+  while (intPart.length > 3) {
+    out = ' ' + intPart.slice(-3) + out;
+    intPart = intPart.slice(0, -3);
+  }
+  out = intPart + out;
+  if (parts[1] !== undefined) out += ',' + parts[1];
+  return (neg ? '-' : '') + out;
+}
+
+function dateKey(d) {
+  if (!d) return '0000-00-00';
+  const m = String(d).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!m) return String(d);
+  return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+}
+
+function monthLabel(d) {
+  const k = dateKey(d);
+  const m = k.match(/^(\d{4})-(\d{2})/);
+  if (!m) return '—';
+  const noms = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  return noms[parseInt(m[2], 10) - 1] + ' ' + m[1];
+}
+
+// ============================================================
+// Parseur générique délimité
+// ============================================================
+function parseDelimited(text) {
+  text = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = text.split('\n').filter(l => l.trim().length > 0);
+  if (!lines.length) return [];
+  const header = lines[0];
+  const tabCount = (header.match(/\t/g) || []).length;
+  const semiCount = (header.match(/;/g) || []).length;
+  const commaCount = (header.match(/,/g) || []).length;
+  let delim = '\t';
+  if (tabCount === 0) {
+    delim = semiCount >= commaCount ? ';' : ',';
+  }
+  return lines.map(line => {
+    const cells = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = false;
+        } else cur += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === delim) { cells.push(cur); cur = ''; }
+        else cur += ch;
+      }
+    }
+    cells.push(cur);
+    return cells.map(c => c.trim());
+  });
+}
+
+function csvEscape(val) {
+  const s = String(val == null ? '' : val);
+  if (/[;"\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+// ============================================================
+// Stockage persistant (localStorage — même pattern que le CRM)
+// ============================================================
+function storageGet(key) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : null;
+  } catch(e) { return null; }
+}
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch(e) {
+    console.error('Échec de sauvegarde', key, e);
+  }
+}
+
+function persistConfig() { storageSet(STORAGE_KEYS.config, APP.config); }
+function persistEntities() { storageSet(STORAGE_KEYS.entities, APP.entities); }
+function persistTransactions() { storageSet(STORAGE_KEYS.transactions, APP.transactions); }
+function persistAll() {
+  persistConfig(); persistEntities(); persistTransactions();
+}
+
+// ============================================================
+// Parseurs de données d'import
+// ============================================================
+function parseEntitiesCsv(text) {
+  const rows = parseDelimited(text);
+  if (rows.length < 2) return [];
+  const header = rows[0].map(h => h.trim());
+  const idx = name => header.indexOf(name);
+  return rows.slice(1)
+    .filter(r => r.join('').trim() !== '')
+    .map(r => {
+      const get = name => { const i = idx(name); return i === -1 ? '' : (r[i] || '').trim(); };
+      const rawType = get('entityType').toLowerCase();
+      let type = 'client';
+      if (rawType.indexOf('four') !== -1) type = 'fournisseur';
+      else if (rawType.indexOf('employ') !== -1 || rawType.indexOf('rh') !== -1 || rawType.indexOf('salar') !== -1) type = 'employe';
+      return {
+        id: genId('tier'),
+        type,
+        displayName: get('displayName') || get('companyName') || ((get('firstName') + ' ' + get('lastName')).trim()) || '(sans nom)',
+        companyName: get('companyName'),
+        firstName: get('firstName'),
+        lastName: get('lastName'),
+        reference: get('reference'),
+        entityCode: get('entityCode'),
+        email: get('email'),
+        phone: get('phone'),
+        city: get('city'),
+        governorate: get('governorate'),
+        taxId: get('taxId'),
+        notes: get('notes'),
+        sectorId: '',
+        // RH-specific
+        poste: get('poste') || get('fonction') || get('position') || '',
+        salaireBase: parseAmount(get('salaireBase') || get('salaire') || get('salary') || '')
+      };
+    });
+}
+
+function parseTransactionsTsv(text, batchLabel) {
+  const rows = parseDelimited(text);
+  if (rows.length < 2) return [];
+  return rows.slice(1)
+    .filter(r => r.length >= 3 && r.join('').trim() !== '')
+    .map(r => ({
+      id: genId('trx'),
+      dateOp: normDate(r[0]),
+      dateVal: normDate(r[1] || r[0]),
+      libelle: (r[2] || '').trim(),
+      reference: (r[3] || '').trim(),
+      debit: parseAmount(r[4]),
+      credit: parseAmount(r[5]),
+      sectorId: '',
+      categoryId: '',
+      splits: [],
+      entityId: '',
+      invoiceNumber: '',
+      transferNumber: '',
+      notes: '',
+      batch: batchLabel
+    }));
+}
+
+// Normalize any date format to DD/MM/YYYY
+function normDate(d) {
+  if (!d) return '';
+  let s = String(d).trim();
+  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) return s;
+  // ISO: 2026-06-10T23:00:00.000Z or 2026-06-10
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return iso[3] + '/' + iso[2] + '/' + iso[1];
+  // Excel serial date
+  const n = Number(s);
+  if (!isNaN(n) && n > 40000 && n < 60000) {
+    const dt = new Date((n - 25569) * 86400000);
+    return String(dt.getUTCDate()).padStart(2,'0') + '/' + String(dt.getUTCMonth()+1).padStart(2,'0') + '/' + dt.getUTCFullYear();
+  }
+  if (!isNaN(n) && n > 1e12) {
+    const dt = new Date(n);
+    return String(dt.getDate()).padStart(2,'0') + '/' + String(dt.getMonth()+1).padStart(2,'0') + '/' + dt.getFullYear();
+  }
+  return s;
+}
+
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function seedApp() {
+  APP.config = deepClone(DEFAULT_CONFIG);
+  APP.entities = [];
+  APP.transactions = [];
+}
+
+// ============================================================
+// Accesseurs config
+// ============================================================
+function getSector(id) { return APP.config.sectors.find(s => s.id === id); }
+function getCategory(id) { return APP.config.categories.find(c => c.id === id); }
+function categoriesForSector(sectorId) { return APP.config.categories.filter(c => c.sectorId === sectorId); }
+function getEntity(id) { return APP.entities.find(e => e.id === id); }
+
+function sectorStampClass(sectorId) {
+  const sector = getSector(sectorId);
+  if (!sector) return 'vide';
+  if (sector.colorKey) return sector.colorKey;
+  return 'vide';
+}
+
+function isUnallocated(t) {
+  return !t.sectorId || !t.categoryId;
+}
+
+function trxAmount(t) {
+  return (t.debit > 0) ? t.debit : t.credit;
+}
+
+function splitsTotal(splits) {
+  return (splits || []).reduce((s, sp) => s + (sp.amount || 0), 0);
+}
+
+function splitsLabel(splits) {
+  if (!splits || !splits.length) return '';
+  return splits.filter(s => s.amount > 0).map(s => s.subcat).join(', ');
+}
+// ============================================================
+// Pages : info + navigation
+// ============================================================
+const PAGE_INFO = {
+  dashboard: { title: 'Tableau de bord', lead: "Vue d'ensemble des recettes et dépenses du groupe, toutes entités confondues." },
+  transactions: { title: 'Transactions', lead: "Importez le relevé bancaire et allouez chaque ligne à un secteur, une catégorie et un tiers." },
+  tiers: { title: 'Clients, Fournisseurs & RH', lead: "Gérez la liste des tiers (clients, fournisseurs, employés), un par un ou par import CSV." },
+  categories: { title: 'Catégories', lead: "Organisez les secteurs, catégories et sous-catégories." },
+  export: { title: 'Export & Réglages', lead: "Exportez vos données pour Google Sheets, sauvegardez ou réinitialisez." }
+};
+
+function switchSection(name) {
+  if (!PAGE_INFO[name]) return;
+  currentSection = name;
+  $all('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.section === name));
+  $all('.section').forEach(s => s.classList.toggle('active', s.id === 'section-' + name));
+  $('#page-title').textContent = PAGE_INFO[name].title;
+  $('#page-lead').textContent = PAGE_INFO[name].lead;
+  $('#sidebar').classList.remove('open');
+  if (name === 'dashboard') renderDashboard();
+  else if (name === 'transactions') renderTransactions();
+  else if (name === 'tiers') renderTiers();
+  else if (name === 'categories') renderCategories();
+}
+
+// ============================================================
+// Petits utilitaires d'UI
+// ============================================================
+function openModal(id) { $('#' + id).classList.add('open'); }
+function closeModal(id) { $('#' + id).classList.remove('open'); }
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function emptyState(title, desc) {
+  return `<div class="empty"><div class="big">${escapeHtml(title)}</div><p>${escapeHtml(desc)}</p></div>`;
+}
+
+function formatDateFr(ymd) {
+  const m = String(ymd).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return ymd;
+  return m[3] + '/' + m[2] + '/' + m[1];
+}
+
+// Convert DD/MM/YYYY to YYYY-MM-DD for input[type=date]
+function toIsoDate(ddmmyyyy) {
+  const m = String(ddmmyyyy).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!m) return '';
+  return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+}
+
+// ============================================================
+// Couleurs / badges de secteur
+// ============================================================
+const DEFAULT_SECTOR_COLORS = { pharma: '#2F8F7A', textile: '#C77B2E', generale: '#4A5A8C' };
+
+function sectorColor(sectorId) {
+  const sector = getSector(sectorId);
+  if (!sector) return '#C2CBC5';
+  if (DEFAULT_SECTOR_COLORS[sector.id]) return DEFAULT_SECTOR_COLORS[sector.id];
+  const customSectors = APP.config.sectors.filter(s => !DEFAULT_SECTOR_COLORS[s.id]);
+  const idx = customSectors.findIndex(s => s.id === sector.id);
+  return EXTRA_SECTOR_PALETTE[idx >= 0 ? idx % EXTRA_SECTOR_PALETTE.length : 0];
+}
+
+function sectorBadgeHtml(sectorId) {
+  const sector = getSector(sectorId);
+  if (!sector) return '<span class="stamp vide">Non alloué</span>';
+  if (DEFAULT_SECTOR_COLORS[sector.id]) {
+    return `<span class="stamp ${sector.id}">${escapeHtml(sector.name)}</span>`;
+  }
+  const c = sectorColor(sector.id);
+  return `<span class="stamp" style="color:${c};background:${c}1A;border-color:${c};">${escapeHtml(sector.name)}</span>`;
+}
+
+function rowFlagAttrs(sectorId) {
+  const sector = getSector(sectorId);
+  if (!sector) return { cls: 'row-flag vide', style: '' };
+  if (DEFAULT_SECTOR_COLORS[sector.id]) return { cls: 'row-flag ' + sector.id, style: '' };
+  return { cls: 'row-flag', style: 'border-left-color:' + sectorColor(sector.id) + ';' };
+}
+
+// ============================================================
+// Totaux globaux + filtre date/tiers partagé
+// ============================================================
+function filterByDateAndEntity(list, dateFrom, dateTo, entityId) {
+  return list.filter(t => {
+    if (dateFrom) {
+      const d = dateKey(t.dateOp);
+      if (d < dateFrom) return false;
+    }
+    if (dateTo) {
+      const d = dateKey(t.dateOp);
+      if (d > dateTo) return false;
+    }
+    if (entityId && t.entityId !== entityId) return false;
+    return true;
+  });
+}
+
+function computeTotals(list) {
+  let recettes = 0, depenses = 0, nonAlloue = 0;
+  (list || APP.transactions).forEach(t => {
+    recettes += t.credit || 0;
+    depenses += t.debit || 0;
+    if (isUnallocated(t)) nonAlloue++;
+  });
+  return {
+    recettes, depenses, solde: recettes - depenses,
+    nonAlloue, totalCount: (list || APP.transactions).length,
+    tiersCount: APP.entities.length
+  };
+}
+
+function renderTicker() {
+  const tot = computeTotals();
+  $('#tk-recettes').textContent = formatAmount(tot.recettes);
+  $('#tk-depenses').textContent = formatAmount(tot.depenses);
+  $('#tk-solde').textContent = formatAmount(tot.solde);
+  $('#tk-nonalloue').textContent = String(tot.nonAlloue);
+
+  const navUnalloc = $('#nav-unalloc');
+  navUnalloc.textContent = String(tot.nonAlloue);
+  navUnalloc.style.display = tot.nonAlloue > 0 ? '' : 'none';
+  $('#nav-tiers-count').textContent = String(tot.tiersCount);
+
+  const dates = APP.transactions.map(t => dateKey(t.dateOp)).filter(d => d !== '0000-00-00').sort();
+  $('#sidebar-period').textContent = dates.length
+    ? formatDateFr(dates[0]) + ' → ' + formatDateFr(dates[dates.length - 1])
+    : '—';
+}
+
+// ============================================================
+// DASHBOARD — with date/entity filtering
+// ============================================================
+function getDashFiltered() {
+  const dateFrom = $('#dash-date-from').value || '';
+  const dateTo = $('#dash-date-to').value || '';
+  const entityId = $('#dash-entity-filter').value || '';
+  return filterByDateAndEntity(APP.transactions, dateFrom, dateTo, entityId);
+}
+
+function populateDashEntityFilter() {
+  const sel = $('#dash-entity-filter');
+  const current = sel.value || '';
+  const entities = APP.entities.slice().sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const clients = entities.filter(e => e.type === 'client');
+  const fournisseurs = entities.filter(e => e.type === 'fournisseur');
+  const employes = entities.filter(e => e.type === 'employe');
+  const optHtml = list => list.map(e => `<option value="${e.id}" ${current === e.id ? 'selected' : ''}>${escapeHtml(e.displayName)}</option>`).join('');
+  sel.innerHTML = '<option value="">Tous les tiers</option>'
+    + (clients.length ? `<optgroup label="Clients">${optHtml(clients)}</optgroup>` : '')
+    + (fournisseurs.length ? `<optgroup label="Fournisseurs">${optHtml(fournisseurs)}</optgroup>` : '')
+    + (employes.length ? `<optgroup label="Employés">${optHtml(employes)}</optgroup>` : '');
+}
+
+function renderDashboard() {
+  populateDashEntityFilter();
+  const filtered = getDashFiltered();
+  renderDashStats(filtered);
+  renderDashMonthlyTable(filtered);
+  renderDashSectorBars(filtered);
+  renderDashCatFilter();
+  renderDashCatBars(filtered);
+  // "À allouer" panel: only for admin/proprietaire
+  const unallocPanel = $('#dash-unalloc-table').closest('.panel');
+  if (typeof hasPermission === 'function' && !hasPermission('allSectors')) {
+    if (unallocPanel) unallocPanel.style.display = 'none';
+  } else {
+    if (unallocPanel) unallocPanel.style.display = '';
+    renderDashUnallocTable(filtered);
+  }
+}
+
+function renderDashStats(filtered) {
+  const tot = computeTotals(filtered);
+  const isFiltered = filtered.length !== APP.transactions.length;
+  const empCount = APP.entities.filter(e => e.type === 'employe').length;
+  const descEl = $('#dash-stats-desc');
+  descEl.textContent = isFiltered
+    ? `${filtered.length} transaction(s) filtrée(s) sur ${APP.transactions.length}. Montants en TND.`
+    : 'Montants en TND, toutes transactions.';
+
+  const showUnalloc = typeof hasPermission === 'function' ? hasPermission('allSectors') : true;
+  const items = [
+    { lbl: 'Recettes (TND)', val: formatAmount(tot.recettes), color: 'var(--positive)' },
+    { lbl: 'Dépenses (TND)', val: formatAmount(tot.depenses), color: 'var(--negative)' },
+    { lbl: 'Solde (TND)', val: formatAmount(tot.solde), color: tot.solde >= 0 ? 'var(--positive)' : 'var(--negative)' },
+    { lbl: 'Transactions', val: String(tot.totalCount), color: 'var(--ink)' },
+  ];
+  if (showUnalloc) items.push({ lbl: 'Non allouées', val: String(tot.nonAlloue), color: tot.nonAlloue > 0 ? 'var(--warning)' : 'var(--ink)' });
+  items.push({ lbl: 'Tiers / RH', val: String(tot.tiersCount) + (empCount ? ' (' + empCount + ' empl.)' : ''), color: 'var(--ink)' });
+  $('#dash-stats').innerHTML = items.map(it => `
+    <div class="stat-card">
+      <div class="lbl">${escapeHtml(it.lbl)}</div>
+      <div class="val" style="color:${it.color};">${it.val}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// DASHBOARD — Tableau mensuel par secteur
+// ============================================================
+function renderDashMonthlyTable(filtered) {
+  const el = $('#dash-monthly-table');
+  if (!filtered.length) {
+    el.innerHTML = emptyState('Aucune transaction', 'Importez des données pour voir l\'évolution mensuelle.');
+    return;
+  }
+
+  // Build month keys from filtered transactions
+  const monthMap = {};
+  filtered.forEach(t => {
+    const mk = monthKey(t.dateOp);
+    if (!monthMap[mk]) monthMap[mk] = [];
+    monthMap[mk].push(t);
+  });
+  const months = Object.keys(monthMap).sort();
+
+  const sectors = APP.config.sectors;
+
+  // Build table header
+  let headerHtml = '<th class="nowrap">Mois</th>';
+  sectors.forEach(s => {
+    headerHtml += `<th colspan="2" style="text-align:center;border-left:2px solid ${sectorColor(s.id)};">${escapeHtml(s.name)}</th>`;
+  });
+  headerHtml += '<th colspan="2" style="text-align:center;border-left:2px solid var(--border-strong);">Non alloué</th>';
+  headerHtml += '<th colspan="3" style="text-align:center;border-left:2px solid var(--ink);">TOTAL</th>';
+
+  let subHeaderHtml = '<th></th>';
+  sectors.forEach(s => {
+    subHeaderHtml += `<th class="num small" style="border-left:2px solid ${sectorColor(s.id)};color:var(--negative);">Dép.</th>`;
+    subHeaderHtml += '<th class="num small" style="color:var(--positive);">Rec.</th>';
+  });
+  subHeaderHtml += '<th class="num small" style="border-left:2px solid var(--border-strong);color:var(--negative);">Dép.</th>';
+  subHeaderHtml += '<th class="num small" style="color:var(--positive);">Rec.</th>';
+  subHeaderHtml += '<th class="num small" style="border-left:2px solid var(--ink);color:var(--negative);">Dép.</th>';
+  subHeaderHtml += '<th class="num small" style="color:var(--positive);">Rec.</th>';
+  subHeaderHtml += '<th class="num small" style="font-weight:600;">Solde</th>';
+
+  // Build rows
+  let bodyHtml = '';
+  const grandTotals = { sectors: {}, unalloc: { dep: 0, rec: 0 }, total: { dep: 0, rec: 0 } };
+  sectors.forEach(s => { grandTotals.sectors[s.id] = { dep: 0, rec: 0 }; });
+
+  months.forEach(mk => {
+    const trxs = monthMap[mk];
+    let rowHtml = `<td class="nowrap mono" style="font-weight:500;">${monthLabelFromKey(mk)}</td>`;
+    let monthDep = 0, monthRec = 0;
+
+    sectors.forEach(s => {
+      const secTrx = trxs.filter(t => t.sectorId === s.id);
+      const dep = secTrx.reduce((sum, t) => sum + (t.debit || 0), 0);
+      const rec = secTrx.reduce((sum, t) => sum + (t.credit || 0), 0);
+      grandTotals.sectors[s.id].dep += dep;
+      grandTotals.sectors[s.id].rec += rec;
+      monthDep += dep;
+      monthRec += rec;
+      rowHtml += `<td class="num amt-debit" style="border-left:2px solid ${sectorColor(s.id)};">${dep ? formatAmount(dep) : '<span class="muted">—</span>'}</td>`;
+      rowHtml += `<td class="num amt-credit">${rec ? formatAmount(rec) : '<span class="muted">—</span>'}</td>`;
+    });
+
+    // Non alloué
+    const unalloc = trxs.filter(t => !t.sectorId);
+    const uDep = unalloc.reduce((sum, t) => sum + (t.debit || 0), 0);
+    const uRec = unalloc.reduce((sum, t) => sum + (t.credit || 0), 0);
+    grandTotals.unalloc.dep += uDep;
+    grandTotals.unalloc.rec += uRec;
+    monthDep += uDep;
+    monthRec += uRec;
+    rowHtml += `<td class="num amt-debit" style="border-left:2px solid var(--border-strong);">${uDep ? formatAmount(uDep) : '<span class="muted">—</span>'}</td>`;
+    rowHtml += `<td class="num amt-credit">${uRec ? formatAmount(uRec) : '<span class="muted">—</span>'}</td>`;
+
+    grandTotals.total.dep += monthDep;
+    grandTotals.total.rec += monthRec;
+    const solde = monthRec - monthDep;
+    rowHtml += `<td class="num amt-debit" style="border-left:2px solid var(--ink);">${formatAmount(monthDep)}</td>`;
+    rowHtml += `<td class="num amt-credit">${formatAmount(monthRec)}</td>`;
+    rowHtml += `<td class="num" style="font-weight:600;color:${solde >= 0 ? 'var(--positive)' : 'var(--negative)'};">${formatAmount(solde)}</td>`;
+    bodyHtml += `<tr>${rowHtml}</tr>`;
+  });
+
+  // Grand total row
+  let footHtml = '<td style="font-weight:700;">TOTAL</td>';
+  sectors.forEach(s => {
+    const g = grandTotals.sectors[s.id];
+    footHtml += `<td class="num amt-debit" style="font-weight:600;border-left:2px solid ${sectorColor(s.id)};">${formatAmount(g.dep)}</td>`;
+    footHtml += `<td class="num amt-credit" style="font-weight:600;">${formatAmount(g.rec)}</td>`;
+  });
+  footHtml += `<td class="num amt-debit" style="font-weight:600;border-left:2px solid var(--border-strong);">${formatAmount(grandTotals.unalloc.dep)}</td>`;
+  footHtml += `<td class="num amt-credit" style="font-weight:600;">${formatAmount(grandTotals.unalloc.rec)}</td>`;
+  const grandSolde = grandTotals.total.rec - grandTotals.total.dep;
+  footHtml += `<td class="num amt-debit" style="font-weight:700;border-left:2px solid var(--ink);">${formatAmount(grandTotals.total.dep)}</td>`;
+  footHtml += `<td class="num amt-credit" style="font-weight:700;">${formatAmount(grandTotals.total.rec)}</td>`;
+  footHtml += `<td class="num" style="font-weight:700;color:${grandSolde >= 0 ? 'var(--positive)' : 'var(--negative)'};">${formatAmount(grandSolde)}</td>`;
+
+  el.innerHTML = `<table style="min-width:600px;">
+    <thead><tr>${headerHtml}</tr><tr>${subHeaderHtml}</tr></thead>
+    <tbody>${bodyHtml}</tbody>
+    <tfoot><tr style="border-top:2px solid var(--ink);">${footHtml}</tr></tfoot>
+  </table>`;
+}
+
+// Month key helper: DD/MM/YYYY -> "2026-06"
+function monthKey(dateStr) {
+  const dk = dateKey(dateStr);
+  return dk.slice(0, 7);
+}
+
+function monthLabelFromKey(mk) {
+  const m = mk.match(/^(\d{4})-(\d{2})/);
+  if (!m) return mk;
+  const noms = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+  return noms[parseInt(m[2], 10) - 1] + ' ' + m[1];
+}
+
+// ============================================================
+// DASHBOARD — Sector + Category bars (receive filtered list)
+// ============================================================
+function renderDashSectorBars(filtered) {
+  const el = $('#dash-sector-bars');
+  if (!filtered.some(t => t.sectorId)) {
+    el.innerHTML = emptyState('Aucune allocation', "Allouez des transactions par secteur pour voir la répartition.");
+    return;
+  }
+  const data = APP.config.sectors.map(sec => {
+    const dep = filtered.filter(t => t.sectorId === sec.id).reduce((s, t) => s + (t.debit || 0), 0);
+    const rec = filtered.filter(t => t.sectorId === sec.id).reduce((s, t) => s + (t.credit || 0), 0);
+    return { sec, dep, rec };
+  });
+  const max = Math.max(1, ...data.map(d => Math.max(d.dep, d.rec)));
+  el.innerHTML = data.map(d => `
+    <div class="bar-row" style="grid-template-columns:140px 1fr 1fr 100px 100px;">
+      <div class="name">${sectorBadgeHtml(d.sec.id)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.dep / max * 100).toFixed(1)}%;background:${sectorColor(d.sec.id)};"></div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.rec / max * 100).toFixed(1)}%;background:${sectorColor(d.sec.id)};opacity:.45;"></div></div>
+      <div class="amt amt-debit">${formatAmount(d.dep)}</div>
+      <div class="amt amt-credit">${formatAmount(d.rec)}</div>
+    </div>
+  `).join('<div style="display:none;"></div>');
+}
+
+function renderDashCatFilter() {
+  const el = $('#dash-cat-filter');
+  if (!currentDashCatSector) currentDashCatSector = 'all';
+  const tabs = [{ id: 'all', name: 'Tous' }, ...APP.config.sectors];
+  el.innerHTML = tabs.map(s =>
+    `<div class="subtab ${currentDashCatSector === s.id ? 'active' : ''}" data-dashcat="${s.id}">${escapeHtml(s.name)}</div>`
+  ).join('');
+}
+
+function renderDashCatBars(filtered) {
+  const el = $('#dash-cat-bars');
+  let cats = APP.config.categories;
+  if (currentDashCatSector !== 'all') cats = cats.filter(c => c.sectorId === currentDashCatSector);
+  const data = cats.map(c => {
+    const amt = filtered.filter(t => t.categoryId === c.id).reduce((s, t) => s + (t.debit || 0), 0);
+    return { c, amt };
+  }).filter(d => d.amt > 0).sort((a, b) => b.amt - a.amt).slice(0, 10);
+
+  if (!data.length) {
+    el.innerHTML = emptyState('Aucune dépense allouée', "Les catégories apparaîtront ici une fois les transactions allouées.");
+    return;
+  }
+  const max = Math.max(...data.map(d => d.amt));
+  el.innerHTML = data.map(d => `
+    <div class="bar-row">
+      <div class="name">${escapeHtml(d.c.name)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.amt / max * 100).toFixed(1)}%;background:${sectorColor(d.c.sectorId)};"></div></div>
+      <div class="amt">${formatAmount(d.amt)}</div>
+    </div>
+  `).join('');
+}
+
+function renderDashUnallocTable(filtered) {
+  const list = filtered.filter(isUnallocated)
+    .sort((a, b) => dateKey(b.dateOp).localeCompare(dateKey(a.dateOp)))
+    .slice(0, 25);
+  renderTrxTable(list, $('#dash-unalloc-table'), {
+    emptyTitle: 'Tout est alloué 🎉',
+    emptyDesc: "Aucune transaction en attente d'allocation."
+  });
+}
+
+// ============================================================
+// TRANSACTIONS — table + filtres (date, secteur, statut, type, recherche)
+// ============================================================
+function renderTrxTable(list, el, opts) {
+  opts = opts || {};
+  if (!list.length) {
+    el.innerHTML = emptyState(opts.emptyTitle || 'Aucune transaction', opts.emptyDesc || 'Importez un relevé bancaire pour commencer.');
+    return;
+  }
+  const rows = list.map(t => {
+    const flag = rowFlagAttrs(t.sectorId);
+    const entity = t.entityId ? getEntity(t.entityId) : null;
+    const category = t.categoryId ? getCategory(t.categoryId) : null;
+    const sl = splitsLabel(t.splits);
+    const catLabel = category ? category.name + (sl ? ' › ' + sl : '') : '—';
+    return `
+      <tr class="${flag.cls}" style="${flag.style || ''}" data-trx-id="${t.id}">
+        <td class="nowrap mono">${escapeHtml(t.dateOp)}</td>
+        <td>${escapeHtml(t.libelle)}</td>
+        <td class="mono small muted">${escapeHtml(t.reference)}</td>
+        <td>${sectorBadgeHtml(t.sectorId)}</td>
+        <td class="small">${category ? escapeHtml(catLabel) : '<span class="muted">—</span>'}</td>
+        <td class="small">${entity ? escapeHtml(entity.displayName) : '<span class="muted">—</span>'}</td>
+        <td class="small mono">${t.invoiceNumber ? escapeHtml(t.invoiceNumber) : '<span class="muted">—</span>'}</td>
+        <td class="small mono">${t.transferNumber ? escapeHtml(t.transferNumber) : '<span class="muted">—</span>'}</td>
+        <td class="num amt-debit">${t.debit ? formatAmount(t.debit) : ''}</td>
+        <td class="num amt-credit">${t.credit ? formatAmount(t.credit) : ''}</td>
+        <td><button class="btn btn-sm" type="button" data-action="alloc" data-id="${t.id}">${isUnallocated(t) ? 'Allouer' : 'Modifier'}</button></td>
+      </tr>`;
+  }).join('');
+  el.innerHTML = `<table><thead><tr>
+    <th>Date</th><th>Libellé</th><th>Réf.</th><th>Secteur</th><th>Catégorie</th><th>Tiers</th><th>N° Facture</th><th>N° Virement</th><th>Débit</th><th>Crédit</th><th></th>
+  </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function populateFilterSectorOptions() {
+  const sel = $('#filterSector');
+  const current = sel.value || 'all';
+  sel.innerHTML = '<option value="all">Tous secteurs</option>'
+    + APP.config.sectors.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
+    + '<option value="none">Sans secteur</option>';
+  if ($all('option', sel).some(o => o.value === current)) sel.value = current;
+}
+
+function getFilteredTransactions() {
+  const status = $('#filterStatus').value;
+  const sector = $('#filterSector').value;
+  const type = $('#filterType').value;
+  const search = ($('#filterSearch').value || '').trim().toLowerCase();
+  const dateFrom = $('#trxDateFrom').value || '';
+  const dateTo = $('#trxDateTo').value || '';
+
+  return APP.transactions.filter(t => {
+    if (dateFrom) { const d = dateKey(t.dateOp); if (d < dateFrom) return false; }
+    if (dateTo) { const d = dateKey(t.dateOp); if (d > dateTo) return false; }
+    if (status === 'unalloc' && !isUnallocated(t)) return false;
+    if (status === 'alloc' && isUnallocated(t)) return false;
+    if (sector === 'none' && t.sectorId) return false;
+    else if (sector !== 'all' && sector !== 'none' && t.sectorId !== sector) return false;
+    if (type === 'debit' && !(t.debit > 0)) return false;
+    if (type === 'credit' && !(t.credit > 0)) return false;
+    if (search) {
+      const entity = t.entityId ? getEntity(t.entityId) : null;
+      const cat = t.categoryId ? getCategory(t.categoryId) : null;
+      const hay = [t.libelle, t.reference, entity ? entity.displayName : '', cat ? cat.name : '', splitsLabel(t.splits), t.notes]
+        .filter(Boolean).join(' ').toLowerCase();
+      if (hay.indexOf(search) === -1) return false;
+    }
+    return true;
+  }).sort((a, b) => dateKey(b.dateOp).localeCompare(dateKey(a.dateOp)) || (a.libelle || '').localeCompare(b.libelle || ''));
+}
+
+function renderTransactions() {
+  populateFilterSectorOptions();
+  const list = getFilteredTransactions();
+  const suffix = list.length === APP.transactions.length ? '' : ` (sur ${APP.transactions.length})`;
+  $('#trx-count-desc').textContent = (list.length === 1 ? '1 ligne' : list.length + ' lignes') + suffix;
+  renderTrxTable(list, $('#trx-table'), {
+    emptyTitle: 'Aucune transaction',
+    emptyDesc: 'Importez un relevé bancaire ci-dessus, ou modifiez les filtres.'
+  });
+}
+
+// ============================================================
+// MODALE D'ALLOCATION — avec ventilation par sous-catégorie
+// ============================================================
+let currentAllocDraft = null;
+
+function getTransaction(id) { return APP.transactions.find(t => t.id === id); }
+
+function openAllocModal(id) {
+  const t = getTransaction(id);
+  if (!t) return;
+  currentAllocTrxId = id;
+  currentAllocDraft = {
+    sectorId: t.sectorId || '',
+    categoryId: t.categoryId || '',
+    splits: (t.splits && t.splits.length) ? deepClone(t.splits) : [],
+    entityId: t.entityId || '',
+    invoiceNumber: t.invoiceNumber || '',
+    transferNumber: t.transferNumber || '',
+    notes: t.notes || ''
+  };
+  renderAllocModalBody();
+  openModal('allocModalBg');
+}
+
+function renderAllocModalBody() {
+  const t = getTransaction(currentAllocTrxId);
+  if (!t) return;
+  const draft = currentAllocDraft;
+  const amount = trxAmount(t);
+  const sign = t.debit > 0 ? 'amt-debit' : 'amt-credit';
+
+  const sectorOptions = '<option value="">— Choisir —</option>' + APP.config.sectors.map(s =>
+    `<option value="${s.id}" ${draft.sectorId === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+
+  const cats = draft.sectorId ? categoriesForSector(draft.sectorId) : [];
+  const categoryOptions = '<option value="">— Choisir —</option>' + cats.map(c =>
+    `<option value="${c.id}" ${draft.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+
+  const category = draft.categoryId ? getCategory(draft.categoryId) : null;
+  const subcats = category ? category.subcats : [];
+
+  const clients = APP.entities.filter(e => e.type === 'client').sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const fournisseurs = APP.entities.filter(e => e.type === 'fournisseur').sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const employes = APP.entities.filter(e => e.type === 'employe').sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const entityOpts = list => list.map(e =>
+    `<option value="${e.id}" ${draft.entityId === e.id ? 'selected' : ''}>${escapeHtml(e.displayName)}</option>`).join('');
+
+  let splitsHtml = '';
+  if (category && subcats.length > 0) {
+    const splitMap = {};
+    (draft.splits || []).forEach(sp => { splitMap[sp.subcat] = sp.amount || 0; });
+    const rows = subcats.map((sc, i) => {
+      const val = splitMap[sc] != null && splitMap[sc] > 0 ? splitMap[sc] : '';
+      return `<div class="drow">
+        <div class="dlabel">${escapeHtml(sc)}</div>
+        <input type="number" step="0.001" min="0" class="alloc-split-input" data-split-idx="${i}" data-split-subcat="${escapeHtml(sc)}" value="${val === '' ? '' : val}" placeholder="0,000">
+      </div>`;
+    }).join('');
+    const total = subcats.reduce((s, sc) => s + (splitMap[sc] || 0), 0);
+    const remaining = amount - total;
+    const matchClass = Math.abs(remaining) < 0.005 ? 'match' : (total === 0 ? '' : 'mismatch');
+    splitsHtml = `
+      <div class="field">
+        <label>Ventilation par sous-catégorie <span class="small muted">(répartissez le montant)</span></label>
+        <div class="detail-grid" id="alloc-splits-grid">
+          ${rows}
+          <div class="detail-total ${matchClass}" id="alloc-splits-total">
+            <span>Total ventilé : ${formatAmount(total)}</span>
+            <span>${remaining > 0.005 ? 'Reste : ' + formatAmount(remaining) : remaining < -0.005 ? 'Dépassement : ' + formatAmount(-remaining) : '✓ Complet'}</span>
+            <span>Montant : ${formatAmount(amount)} TND</span>
+          </div>
+        </div>
+      </div>`;
+  } else if (category && subcats.length === 0) {
+    splitsHtml = '<p class="small muted" style="margin:8px 0;">Pas de sous-catégories — montant alloué en bloc à cette catégorie.</p>';
+  }
+
+  $('#allocModalBody').innerHTML = `
+    <div class="field-row" style="margin-bottom:4px;">
+      <div class="field"><label>Date</label><div class="mono">${escapeHtml(t.dateOp)}</div></div>
+      <div class="field"><label>Montant</label><div class="mono ${sign}" style="font-weight:600;">${formatAmount(amount)} TND</div></div>
+    </div>
+    <p class="small muted" style="margin-top:-6px;margin-bottom:14px;">${escapeHtml(t.libelle)}${t.reference ? ' · Réf. ' + escapeHtml(t.reference) : ''}</p>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="alloc-sector">Secteur</label>
+        <select id="alloc-sector">${sectorOptions}</select>
+      </div>
+      <div class="field">
+        <label for="alloc-category">Catégorie</label>
+        <select id="alloc-category" ${!draft.sectorId ? 'disabled' : ''}>${categoryOptions}</select>
+      </div>
+    </div>
+
+    ${splitsHtml}
+
+    <div class="field">
+      <label for="alloc-entity">Client / Fournisseur / Employé</label>
+      <select id="alloc-entity">
+        <option value="">— Aucun —</option>
+        ${clients.length ? `<optgroup label="Clients">${entityOpts(clients)}</optgroup>` : ''}
+        ${fournisseurs.length ? `<optgroup label="Fournisseurs">${entityOpts(fournisseurs)}</optgroup>` : ''}
+        ${employes.length ? `<optgroup label="Employés (RH)">${entityOpts(employes)}</optgroup>` : ''}
+      </select>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="alloc-invoice">N° Facture</label>
+        <input type="text" id="alloc-invoice" value="${escapeHtml(draft.invoiceNumber)}" placeholder="FAC-2026-001…">
+      </div>
+      <div class="field">
+        <label for="alloc-transfer">N° Virement / Chèque</label>
+        <input type="text" id="alloc-transfer" value="${escapeHtml(draft.transferNumber)}" placeholder="VIR-…">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="alloc-notes">Notes (optionnel)</label>
+      <textarea id="alloc-notes" rows="2" placeholder="Note interne…">${escapeHtml(draft.notes)}</textarea>
+    </div>
+  `;
+}
+
+function readSplitsFromDom() {
+  const inputs = $all('.alloc-split-input');
+  const splits = [];
+  inputs.forEach(inp => {
+    const v = parseAmount(inp.value);
+    if (v > 0) {
+      splits.push({ subcat: inp.dataset.splitSubcat, amount: v });
+    }
+  });
+  return splits;
+}
+
+function updateAllocSplitsTotal() {
+  const t = getTransaction(currentAllocTrxId);
+  if (!t) return;
+  const amount = trxAmount(t);
+  const splits = readSplitsFromDom();
+  const total = splits.reduce((s, sp) => s + sp.amount, 0);
+  const el = $('#alloc-splits-total');
+  if (!el) return;
+  const remaining = amount - total;
+  const matchClass = Math.abs(remaining) < 0.005 ? 'match' : (total === 0 ? '' : 'mismatch');
+  el.className = 'detail-total ' + matchClass;
+  el.innerHTML = `<span>Total ventilé : ${formatAmount(total)}</span>`
+    + `<span>${remaining > 0.005 ? 'Reste : ' + formatAmount(remaining) : remaining < -0.005 ? 'Dépassement : ' + formatAmount(-remaining) : '✓ Complet'}</span>`
+    + `<span>Montant : ${formatAmount(amount)} TND</span>`;
+  if (currentAllocDraft) currentAllocDraft.splits = splits;
+}
+
+function saveAllocation() {
+  const t = getTransaction(currentAllocTrxId);
+  if (!t || !currentAllocDraft) return;
+  if (!currentAllocDraft.sectorId || !currentAllocDraft.categoryId) {
+    showToast('Choisissez un secteur et une catégorie.');
+    return;
+  }
+  const finalSplits = readSplitsFromDom();
+
+  t.sectorId = currentAllocDraft.sectorId;
+  t.categoryId = currentAllocDraft.categoryId;
+  t.splits = finalSplits;
+  t.entityId = currentAllocDraft.entityId || '';
+  t.invoiceNumber = ($('#alloc-invoice') ? $('#alloc-invoice').value : '').trim();
+  t.transferNumber = ($('#alloc-transfer') ? $('#alloc-transfer').value : '').trim();
+  t.notes = currentAllocDraft.notes || '';
+
+  persistTransactions();
+  closeModal('allocModalBg');
+  currentAllocTrxId = null;
+  currentAllocDraft = null;
+  renderAll();
+  showToast('Allocation enregistrée.');
+}
+// ============================================================
+// TIERS — Clients, Fournisseurs & Employés (RH)
+// ============================================================
+function renderTiers() {
+  const typeFilter = currentTiersTypeFilter || 'all';
+  const search = ($('#tiersSearch') ? $('#tiersSearch').value : '').trim().toLowerCase();
+
+  let list = APP.entities.slice();
+  if (typeFilter !== 'all') list = list.filter(e => e.type === typeFilter);
+  if (search) list = list.filter(e => {
+    const hay = [e.displayName, e.companyName, e.reference, e.entityCode, e.email, e.phone, e.city, e.taxId, e.notes, e.poste]
+      .filter(Boolean).join(' ').toLowerCase();
+    return hay.indexOf(search) !== -1;
+  });
+  list.sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+  const suffix = list.length === APP.entities.length ? '' : ` (sur ${APP.entities.length})`;
+  $('#tiers-count-desc').textContent = (list.length === 1 ? '1 tiers' : list.length + ' tiers') + suffix;
+
+  $all('#tiers-filter .subtab').forEach(t => t.classList.toggle('active', t.dataset.type === typeFilter));
+
+  const el = $('#tiers-table');
+  if (!list.length) {
+    el.innerHTML = emptyState('Aucun tiers', search ? 'Aucun résultat pour cette recherche.' : 'Ajoutez des clients, fournisseurs ou employés pour commencer.');
+    return;
+  }
+  const rows = list.map(e => {
+    const pillClass = 'pill ' + (e.type || 'client');
+    const labels = { client: 'Client', fournisseur: 'Fournisseur', employe: 'Employé' };
+    const typeLabel = labels[e.type] || e.type;
+    const isHR = e.source === 'hr';
+    const sector = e.sectorId ? getSector(e.sectorId) : null;
+    const extraCol = e.type === 'employe'
+      ? escapeHtml(e.poste || '') + (e.salaireBase ? ' <span class="mono muted" style="font-size:11px;">' + formatAmount(e.salaireBase, 0) + '</span>' : '')
+      : escapeHtml(e.phone || '');
+    return `<tr data-entity-id="${e.id}">
+      <td><span class="${pillClass}">${typeLabel}</span>${isHR ? ' <span class="small" style="color:var(--pharma);font-weight:600;">RH</span>' : ''}</td>
+      <td style="font-weight:500;">${escapeHtml(e.displayName)}</td>
+      <td class="mono small muted">${escapeHtml(e.reference || '')}</td>
+      <td class="small">${escapeHtml(e.city || '')}</td>
+      <td class="small">${extraCol}</td>
+      <td class="small">${escapeHtml(e.email || '')}</td>
+      <td>${sector ? sectorBadgeHtml(sector.id) : '<span class="muted small">—</span>'}</td>
+      <td>${isHR ? '<span class="small muted">Géré par RH</span>' : '<button class="btn btn-sm" type="button" data-action="edit-tier" data-id="' + e.id + '">Modifier</button>'}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table><thead><tr>
+    <th>Type</th><th>Nom</th><th>Réf.</th><th>Ville</th><th>Tél. / Poste</th><th>Email</th><th>Secteur</th><th></th>
+  </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ============================================================
+// TIERS MODAL — Ajouter / Modifier
+// ============================================================
+function openTiersModal(entityId) {
+  currentTiersId = entityId || null;
+  const isNew = !currentTiersId;
+  const entity = isNew ? null : getEntity(currentTiersId);
+  if (entity && entity.source === 'hr') {
+    showToast('Cet employé est géré depuis la plateforme RH. Modifiez-le dans le module HR.');
+    return;
+  }
+  $('#tiersModalTitle').textContent = isNew ? 'Ajouter un tiers' : 'Modifier le tiers';
+  $('#tiersDeleteBtn').style.display = isNew ? 'none' : '';
+
+  const e = entity || { type: 'client', displayName: '', companyName: '', firstName: '', lastName: '', reference: '', entityCode: '', email: '', phone: '', city: '', governorate: '', taxId: '', notes: '', sectorId: '', poste: '', salaireBase: '' };
+
+  const sectorOptions = '<option value="">— Aucun —</option>' + APP.config.sectors.map(s =>
+    `<option value="${s.id}" ${e.sectorId === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+
+  const isEmp = e.type === 'employe';
+
+  $('#tiersModalBody').innerHTML = `
+    <div class="field-row">
+      <div class="field">
+        <label for="tier-type">Type</label>
+        <select id="tier-type">
+          <option value="client" ${e.type === 'client' ? 'selected' : ''}>Client</option>
+          <option value="fournisseur" ${e.type === 'fournisseur' ? 'selected' : ''}>Fournisseur</option>
+          <option value="employe" ${e.type === 'employe' ? 'selected' : ''}>Employé (RH)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tier-sector">Secteur par défaut</label>
+        <select id="tier-sector">${sectorOptions}</select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="tier-displayName">Nom affiché *</label>
+        <input type="text" id="tier-displayName" value="${escapeHtml(e.displayName)}" required>
+      </div>
+      <div class="field">
+        <label for="tier-companyName">Raison sociale / Entreprise</label>
+        <input type="text" id="tier-companyName" value="${escapeHtml(e.companyName || '')}">
+      </div>
+    </div>
+    <div class="field-row" id="tier-name-row">
+      <div class="field">
+        <label for="tier-firstName">Prénom</label>
+        <input type="text" id="tier-firstName" value="${escapeHtml(e.firstName || '')}">
+      </div>
+      <div class="field">
+        <label for="tier-lastName">Nom de famille</label>
+        <input type="text" id="tier-lastName" value="${escapeHtml(e.lastName || '')}">
+      </div>
+    </div>
+    <div class="field-row" id="tier-rh-row" style="${isEmp ? '' : 'display:none;'}">
+      <div class="field">
+        <label for="tier-poste">Poste / Fonction</label>
+        <input type="text" id="tier-poste" value="${escapeHtml(e.poste || '')}" placeholder="Développeur, Commercial, …">
+      </div>
+      <div class="field">
+        <label for="tier-salaireBase">Salaire de base (TND)</label>
+        <input type="number" id="tier-salaireBase" step="0.001" value="${e.salaireBase || ''}" placeholder="0,000">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="tier-reference">Référence</label>
+        <input type="text" id="tier-reference" value="${escapeHtml(e.reference || '')}" placeholder="CL00001 / FO00001 / EMP001">
+      </div>
+      <div class="field">
+        <label for="tier-entityCode">Code entité</label>
+        <input type="text" id="tier-entityCode" value="${escapeHtml(e.entityCode || '')}">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="tier-email">Email</label>
+        <input type="email" id="tier-email" value="${escapeHtml(e.email || '')}">
+      </div>
+      <div class="field">
+        <label for="tier-phone">Téléphone</label>
+        <input type="text" id="tier-phone" value="${escapeHtml(e.phone || '')}">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="tier-city">Ville</label>
+        <input type="text" id="tier-city" value="${escapeHtml(e.city || '')}">
+      </div>
+      <div class="field">
+        <label for="tier-governorate">Gouvernorat</label>
+        <input type="text" id="tier-governorate" value="${escapeHtml(e.governorate || '')}">
+      </div>
+    </div>
+    <div class="field">
+      <label for="tier-taxId">Matricule fiscal / CIN</label>
+      <input type="text" id="tier-taxId" value="${escapeHtml(e.taxId || '')}">
+    </div>
+    <div class="field">
+      <label for="tier-notes">Notes</label>
+      <textarea id="tier-notes" rows="2">${escapeHtml(e.notes || '')}</textarea>
+    </div>
+  `;
+
+  // Show/hide RH fields when type changes
+  const typeSelect = $('#tier-type');
+  typeSelect.addEventListener('change', () => {
+    const rhRow = $('#tier-rh-row');
+    if (rhRow) rhRow.style.display = typeSelect.value === 'employe' ? '' : 'none';
+  });
+
+  openModal('tiersModalBg');
+}
+
+function saveTier() {
+  const displayName = ($('#tier-displayName') ? $('#tier-displayName').value : '').trim();
+  if (!displayName) { showToast('Le nom affiché est obligatoire.'); return; }
+
+  const data = {
+    type: $('#tier-type').value || 'client',
+    displayName,
+    companyName: ($('#tier-companyName').value || '').trim(),
+    firstName: ($('#tier-firstName').value || '').trim(),
+    lastName: ($('#tier-lastName').value || '').trim(),
+    reference: ($('#tier-reference').value || '').trim(),
+    entityCode: ($('#tier-entityCode').value || '').trim(),
+    email: ($('#tier-email').value || '').trim(),
+    phone: ($('#tier-phone').value || '').trim(),
+    city: ($('#tier-city').value || '').trim(),
+    governorate: ($('#tier-governorate').value || '').trim(),
+    taxId: ($('#tier-taxId').value || '').trim(),
+    notes: ($('#tier-notes').value || '').trim(),
+    sectorId: $('#tier-sector').value || '',
+    poste: ($('#tier-poste').value || '').trim(),
+    salaireBase: parseAmount($('#tier-salaireBase').value)
+  };
+
+  if (currentTiersId) {
+    const entity = getEntity(currentTiersId);
+    if (entity) Object.assign(entity, data);
+  } else {
+    data.id = genId('tier');
+    APP.entities.push(data);
+  }
+  persistEntities();
+  closeModal('tiersModalBg');
+  const wasNew = !currentTiersId;
+  currentTiersId = null;
+  renderAll();
+  showToast(wasNew ? 'Tiers ajouté.' : 'Tiers modifié.');
+}
+
+function deleteTier() {
+  if (!currentTiersId) return;
+  const entity = getEntity(currentTiersId);
+  if (!entity) return;
+  if (!confirm(`Supprimer « ${entity.displayName} » ? Les transactions liées ne seront pas supprimées.`)) return;
+  APP.transactions.forEach(t => { if (t.entityId === currentTiersId) t.entityId = ''; });
+  APP.entities = APP.entities.filter(e => e.id !== currentTiersId);
+  persistEntities();
+  persistTransactions();
+  closeModal('tiersModalBg');
+  currentTiersId = null;
+  renderAll();
+  showToast('Tiers supprimé.');
+}
+
+// ============================================================
+// CATÉGORIES — Secteurs / Catégories / Sous-catégories
+// ============================================================
+function renderCategories() {
+  renderCatSectorTabs();
+  renderCatList();
+  renderSectorList();
+}
+
+function renderCatSectorTabs() {
+  if (!currentCatSectorTab && APP.config.sectors.length) currentCatSectorTab = APP.config.sectors[0].id;
+  const el = $('#cat-sector-tabs');
+  el.innerHTML = APP.config.sectors.map(s =>
+    `<div class="subtab ${currentCatSectorTab === s.id ? 'active' : ''}" data-catsec="${s.id}">${escapeHtml(s.name)}</div>`
+  ).join('');
+}
+
+function renderCatList() {
+  const el = $('#cat-list');
+  const cats = currentCatSectorTab ? categoriesForSector(currentCatSectorTab) : [];
+  if (!cats.length) {
+    el.innerHTML = emptyState('Aucune catégorie', 'Ajoutez une catégorie pour ce secteur ci-dessous.');
+    return;
+  }
+  el.innerHTML = cats.map(c => {
+    const subcatChips = c.subcats.map((s, i) =>
+      `<span class="tagchip">${escapeHtml(s)}<button type="button" data-action="rm-subcat" data-cat="${c.id}" data-idx="${i}" title="Supprimer">×</button></span>`
+    ).join('');
+    const trxCount = APP.transactions.filter(t => t.categoryId === c.id).length;
+    const trxNote = trxCount > 0 ? `<span class="small muted" style="margin-left:8px;">${trxCount} trx</span>` : '';
+
+    return `<div class="cat-card" data-cat-id="${c.id}">
+      <div class="cat-head">
+        <div class="cat-title">${escapeHtml(c.name)}${trxNote}</div>
+        <button class="ic-btn" type="button" data-action="del-cat" data-id="${c.id}" title="Supprimer la catégorie">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6h12z"/></svg>
+        </button>
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Sous-catégories <span class="small">(utilisées pour la ventilation des montants)</span></div>
+        <div class="subcat-list">${subcatChips || '<span class="small muted">Aucune — le montant sera alloué en bloc</span>'}</div>
+        <div class="inline-add" style="max-width:300px;">
+          <input type="text" placeholder="Ajouter une sous-catégorie…" data-input="add-subcat" data-cat="${c.id}" style="font-size:12px;padding:5px 8px;">
+          <button class="btn btn-sm" type="button" data-action="add-subcat" data-cat="${c.id}">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSectorList() {
+  const el = $('#sector-list');
+  el.innerHTML = APP.config.sectors.map(s => {
+    const catCount = categoriesForSector(s.id).length;
+    return `<span class="tagchip" style="gap:6px;">
+      ${sectorBadgeHtml(s.id)} <span class="small muted">${catCount} cat.</span>
+      <button type="button" data-action="rename-sector" data-id="${s.id}" title="Renommer" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--muted);padding:0 2px;">✏️</button>
+      <button type="button" data-action="del-sector" data-id="${s.id}" title="Supprimer">×</button>
+    </span>`;
+  }).join('');
+}
+
+function addCategory() {
+  const input = $('#newCatName');
+  const name = (input.value || '').trim();
+  if (!name || !currentCatSectorTab) return;
+  const id = genId('cat');
+  APP.config.categories.push({ id, sectorId: currentCatSectorTab, name, subcats: [] });
+  input.value = '';
+  persistConfig();
+  renderCategories();
+  showToast('Catégorie ajoutée.');
+}
+
+function deleteCategory(catId) {
+  const cat = getCategory(catId);
+  if (!cat) return;
+  const trxCount = APP.transactions.filter(t => t.categoryId === catId).length;
+  const msg = trxCount > 0
+    ? `Supprimer « ${cat.name} » ? ${trxCount} transaction(s) perdront cette catégorie.`
+    : `Supprimer « ${cat.name} » ?`;
+  if (!confirm(msg)) return;
+  APP.config.categories = APP.config.categories.filter(c => c.id !== catId);
+  APP.transactions.forEach(t => { if (t.categoryId === catId) { t.categoryId = ''; t.splits = []; } });
+  persistConfig();
+  persistTransactions();
+  renderAll();
+  showToast('Catégorie supprimée.');
+}
+
+function addSubcategory(catId) {
+  const input = $(`[data-input="add-subcat"][data-cat="${catId}"]`);
+  const val = (input ? input.value : '').trim();
+  if (!val) return;
+  const cat = getCategory(catId);
+  if (!cat) return;
+  if (cat.subcats.indexOf(val) !== -1) { showToast('Cette sous-catégorie existe déjà.'); return; }
+  cat.subcats.push(val);
+  if (input) input.value = '';
+  persistConfig();
+  renderCatList();
+}
+
+function removeSubcategory(catId, idx) {
+  const cat = getCategory(catId);
+  if (!cat || idx < 0 || idx >= cat.subcats.length) return;
+  cat.subcats.splice(idx, 1);
+  persistConfig();
+  renderCatList();
+}
+
+function addSector() {
+  const input = $('#newSectorName');
+  const name = (input.value || '').trim();
+  if (!name) return;
+  const id = 'sec_' + name.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').slice(0, 20) + '_' + Math.random().toString(36).slice(2, 5);
+  APP.config.sectors.push({ id, name, colorKey: '', desc: '' });
+  input.value = '';
+  persistConfig();
+  renderAll();
+  showToast('Secteur ajouté.');
+}
+
+function deleteSector(sectorId) {
+  const sector = getSector(sectorId);
+  if (!sector) return;
+  if (APP.config.sectors.length <= 1) { showToast('Impossible de supprimer le dernier secteur.'); return; }
+  const catCount = categoriesForSector(sectorId).length;
+  const trxCount = APP.transactions.filter(t => t.sectorId === sectorId).length;
+  if (!confirm(`Supprimer le secteur « ${sector.name} » ? ${catCount} catégorie(s) et ${trxCount} allocation(s) seront supprimées.`)) return;
+  APP.config.categories = APP.config.categories.filter(c => c.sectorId !== sectorId);
+  APP.config.sectors = APP.config.sectors.filter(s => s.id !== sectorId);
+  APP.transactions.forEach(t => {
+    if (t.sectorId === sectorId) { t.sectorId = ''; t.categoryId = ''; t.splits = []; }
+  });
+  APP.entities.forEach(e => { if (e.sectorId === sectorId) e.sectorId = ''; });
+  persistAll();
+  if (currentCatSectorTab === sectorId) currentCatSectorTab = APP.config.sectors.length ? APP.config.sectors[0].id : null;
+  renderAll();
+  showToast('Secteur supprimé.');
+}
+
+function renameSector(sectorId) {
+  const sector = getSector(sectorId);
+  if (!sector) return;
+  const newName = prompt('Nouveau nom pour le secteur « ' + sector.name + ' » :', sector.name);
+  if (!newName || !newName.trim() || newName.trim() === sector.name) return;
+  sector.name = newName.trim();
+  persistConfig();
+  renderAll();
+  showToast('Secteur renommé.');
+}
+// ============================================================
+// IMPORT — Relevé bancaire (fichier ou coller)
+// ============================================================
+function importBankStatement(text) {
+  if (!text || !text.trim()) return { total: 0, added: 0, dupes: 0, skipped: 0 };
+  const batchLabel = 'import-' + new Date().toISOString().slice(0, 10) + '-' + Math.random().toString(36).slice(2, 5);
+  const rows = parseDelimited(text);
+  const totalRows = rows.length > 0 ? rows.length - 1 : 0; // minus header
+  const newTrx = parseTransactionsTsv(text, batchLabel);
+  const skipped = totalRows - newTrx.length;
+  if (!newTrx.length) return { total: totalRows, added: 0, dupes: 0, skipped };
+  // Duplicate check with normalized dates
+  const existing = new Set(APP.transactions.map(t => normDate(t.dateOp) + '|' + (t.reference||'').trim() + '|' + t.debit + '|' + t.credit));
+  const unique = newTrx.filter(t => !existing.has(normDate(t.dateOp) + '|' + (t.reference||'').trim() + '|' + t.debit + '|' + t.credit));
+  const dupes = newTrx.length - unique.length;
+  if (!unique.length) return { total: totalRows, added: 0, dupes, skipped };
+  APP.transactions.push(...unique);
+  persistTransactions();
+  return { total: totalRows, added: unique.length, dupes, skipped };
+}
+
+function handleBankFileImport(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    let text = reader.result;
+    if (text.indexOf('\u00c3') !== -1 || text.indexOf('\u00c3\u00a9') !== -1) {
+      const r2 = new FileReader();
+      r2.onload = function () {
+        const count = importBankStatement(r2.result);
+        reportImportResult(count);
+      };
+      r2.readAsText(file, 'iso-8859-1');
+      return;
+    }
+    const count = importBankStatement(text);
+    reportImportResult(count);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function reportImportResult(result) {
+  const el = $('#importStatus');
+  if (typeof result === 'object') {
+    const parts = [];
+    parts.push(result.added + ' importée' + (result.added > 1 ? 's' : ''));
+    if (result.dupes > 0) parts.push(result.dupes + ' doublon' + (result.dupes > 1 ? 's' : '') + ' ignoré' + (result.dupes > 1 ? 's' : ''));
+    if (result.skipped > 0) parts.push(result.skipped + ' ligne' + (result.skipped > 1 ? 's' : '') + ' non valide' + (result.skipped > 1 ? 's' : ''));
+    if (result.added > 0) {
+      el.textContent = parts.join(' · ') + ' (sur ' + result.total + ' lignes).';
+      el.style.color = 'var(--positive)';
+      showToast(result.added + ' transaction' + (result.added > 1 ? 's' : '') + ' importée' + (result.added > 1 ? 's' : '') + '.');
+    } else if (result.dupes > 0) {
+      el.textContent = 'Toutes les lignes existent déjà (' + result.dupes + ' doublons ignorés).';
+      el.style.color = 'var(--warning)';
+    } else {
+      el.textContent = 'Aucune ligne valide trouvée sur ' + result.total + ' lignes. Vérifiez le format.';
+      el.style.color = 'var(--negative)';
+    }
+  } else {
+    el.textContent = 'Import terminé.';
+  }
+  renderAll();
+}
+
+// ============================================================
+// IMPORT — CSV Tiers (modal)
+// ============================================================
+function importTiersCsv(text) {
+  if (!text || !text.trim()) return 0;
+  const newEntities = parseEntitiesCsv(text);
+  if (!newEntities.length) return 0;
+  let added = 0, updated = 0;
+  newEntities.forEach(ne => {
+    const existing = ne.reference ? APP.entities.find(e => e.reference === ne.reference) : null;
+    if (existing) {
+      Object.keys(ne).forEach(k => {
+        if (k !== 'id' && ne[k] && ne[k] !== '(sans nom)') existing[k] = ne[k];
+      });
+      updated++;
+    } else {
+      APP.entities.push(ne);
+      added++;
+    }
+  });
+  persistEntities();
+  return { added, updated };
+}
+
+function handleTiersCsvImport() {
+  const fileInput = $('#csvFileInput');
+  const pasteArea = $('#csvPasteArea');
+  const statusEl = $('#csvImportStatus');
+  const pasteText = (pasteArea ? pasteArea.value : '').trim();
+
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      let text = reader.result;
+      if (text.indexOf('\u00c3') !== -1) {
+        const r2 = new FileReader();
+        r2.onload = function () { finishTiersCsvImport(r2.result, statusEl); };
+        r2.readAsText(fileInput.files[0], 'iso-8859-1');
+        return;
+      }
+      finishTiersCsvImport(text, statusEl);
+    };
+    reader.readAsText(fileInput.files[0], 'utf-8');
+  } else if (pasteText) {
+    finishTiersCsvImport(pasteText, statusEl);
+  } else {
+    statusEl.textContent = 'Choisissez un fichier ou collez du contenu CSV.';
+    statusEl.style.color = 'var(--warning)';
+  }
+}
+
+function finishTiersCsvImport(text, statusEl) {
+  const result = importTiersCsv(text);
+  if (!result || (result.added === 0 && result.updated === 0)) {
+    statusEl.textContent = 'Aucun tiers valide trouvé. Vérifiez le format.';
+    statusEl.style.color = 'var(--negative)';
+    return;
+  }
+  statusEl.textContent = `${result.added} ajouté(s), ${result.updated} mis à jour.`;
+  statusEl.style.color = 'var(--positive)';
+  showToast(`${result.added + result.updated} tiers traité(s).`);
+  renderAll();
+  setTimeout(() => closeModal('csvModalBg'), 1200);
+}
+
+// ============================================================
+// EXPORT — CSV & JSON
+// ============================================================
+function downloadFile(filename, content, type) {
+  const blob = new Blob(['\uFEFF' + content], { type: type || 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportTransactionsCsv() {
+  const sep = ';';
+  // Collect all unique subcategories across all categories for split columns
+  const allSubcats = new Set();
+  APP.config.categories.forEach(c => c.subcats.forEach(sc => allSubcats.add(sc)));
+  const subcatList = Array.from(allSubcats).sort();
+
+  const headers = ['Date Opération', 'Date Valeur', 'Libellé', 'Référence', 'Débit', 'Crédit',
+    'Secteur', 'Catégorie', 'Ventilation (sous-catégories)', 'Tiers', 'Type Tiers', 'N° Facture', 'N° Virement', 'Notes', 'Batch'];
+
+  const rows = [headers.map(h => csvEscape(h)).join(sep)];
+  APP.transactions.forEach(t => {
+    const sector = t.sectorId ? getSector(t.sectorId) : null;
+    const cat = t.categoryId ? getCategory(t.categoryId) : null;
+    const entity = t.entityId ? getEntity(t.entityId) : null;
+    const ventilation = (t.splits || []).filter(sp => sp.amount > 0)
+      .map(sp => sp.subcat + ':' + String(sp.amount).replace('.', ',')).join(' | ');
+    const line = [
+      t.dateOp, t.dateVal, t.libelle, t.reference,
+      t.debit ? String(t.debit).replace('.', ',') : '',
+      t.credit ? String(t.credit).replace('.', ',') : '',
+      sector ? sector.name : '', cat ? cat.name : '', ventilation,
+      entity ? entity.displayName : '', entity ? entity.type : '',
+      t.invoiceNumber || '', t.transferNumber || '',
+      t.notes || '', t.batch || ''
+    ];
+    rows.push(line.map(c => csvEscape(c)).join(sep));
+  });
+  downloadFile('tresorx_transactions_' + new Date().toISOString().slice(0, 10) + '.csv', rows.join('\r\n'));
+  showToast('Transactions exportées.');
+}
+
+function exportTiersCsv() {
+  const sep = ';';
+  const headers = ['entityType', 'displayName', 'companyName', 'firstName', 'lastName', 'reference', 'entityCode',
+    'email', 'phone', 'city', 'governorate', 'taxId', 'notes', 'secteur', 'poste', 'salaireBase'];
+  const rows = [headers.map(h => csvEscape(h)).join(sep)];
+  APP.entities.forEach(e => {
+    const sector = e.sectorId ? getSector(e.sectorId) : null;
+    const typeLabel = { client: 'Client', fournisseur: 'Fournisseur', employe: 'Employé' };
+    const line = [
+      typeLabel[e.type] || e.type,
+      e.displayName, e.companyName || '', e.firstName || '', e.lastName || '',
+      e.reference || '', e.entityCode || '',
+      e.email || '', e.phone || '', e.city || '', e.governorate || '',
+      e.taxId || '', e.notes || '', sector ? sector.name : '',
+      e.poste || '', e.salaireBase ? String(e.salaireBase).replace('.', ',') : ''
+    ];
+    rows.push(line.map(c => csvEscape(c)).join(sep));
+  });
+  downloadFile('tresorx_tiers_' + new Date().toISOString().slice(0, 10) + '.csv', rows.join('\r\n'));
+  showToast('Tiers exportés.');
+}
+
+function exportAllJson() {
+  const data = { config: APP.config, entities: APP.entities, transactions: APP.transactions, exportedAt: new Date().toISOString() };
+  downloadFile('tresorx_backup_' + new Date().toISOString().slice(0, 10) + '.json',
+    JSON.stringify(data, null, 2), 'application/json');
+  showToast('Sauvegarde JSON exportée.');
+}
+
+function restoreFromJson(file) {
+  if (!file) return;
+  const statusEl = $('#restoreStatus');
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.config || !data.entities || !data.transactions) throw new Error('Format invalide');
+      APP.config = data.config;
+      APP.entities = data.entities;
+      APP.transactions = data.transactions;
+      persistAll();
+      renderAll();
+      statusEl.textContent = 'Restauration réussie.';
+      statusEl.style.color = 'var(--positive)';
+      showToast('Données restaurées avec succès.');
+    } catch (e) {
+      statusEl.textContent = 'Erreur : ' + e.message;
+      statusEl.style.color = 'var(--negative)';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetConfig() {
+  if (!confirm("Réinitialiser la configuration par défaut (secteurs et catégories) ?\nLes transactions et tiers seront conservés.")) return;
+  APP.config = deepClone(DEFAULT_CONFIG);
+  persistConfig();
+  renderAll();
+  showToast('Configuration réinitialisée.');
+}
+
+function wipeAll() {
+  if (!confirm('Supprimer TOUTES les données (transactions, tiers, config personnalisée) ?\nCette action est irréversible.')) return;
+  APP.config = deepClone(DEFAULT_CONFIG);
+  APP.entities = [];
+  APP.transactions = [];
+  persistAll();
+  renderAll();
+  showToast('Toutes les données ont été effacées.');
+}
+
+// ============================================================
+// renderAll
+// ============================================================
+function renderAll() {
+  renderTicker();
+  if (currentSection === 'dashboard') renderDashboard();
+  else if (currentSection === 'transactions') renderTransactions();
+  else if (currentSection === 'tiers') renderTiers();
+  else if (currentSection === 'categories') renderCategories();
+}
+
+// ============================================================
+// Wiring des événements
+// ============================================================
+function wireEvents() {
+  $all('.nav-item').forEach(n => n.addEventListener('click', () => switchSection(n.dataset.section)));
+
+  $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  document.addEventListener('click', e => {
+    if ($('#sidebar').classList.contains('open') && !e.target.closest('.sidebar') && !e.target.closest('.menu-btn')) {
+      $('#sidebar').classList.remove('open');
+    }
+  });
+
+  $all('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+  $all('.modal-bg').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); }));
+
+  $('#dash-goto-transactions').addEventListener('click', () => {
+    switchSection('transactions');
+    $('#filterStatus').value = 'unalloc';
+    renderTransactions();
+  });
+
+  // Dashboard filters (date range + entity)
+  ['dash-date-from', 'dash-date-to'].forEach(id => {
+    $('#' + id).addEventListener('change', () => renderDashboard());
+  });
+  $('#dash-entity-filter').addEventListener('change', () => renderDashboard());
+  $('#dash-clear-filters').addEventListener('click', () => {
+    $('#dash-date-from').value = '';
+    $('#dash-date-to').value = '';
+    $('#dash-entity-filter').value = '';
+    renderDashboard();
+  });
+
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('[data-dashcat]');
+    if (tab) { currentDashCatSector = tab.dataset.dashcat; renderDashCatFilter(); renderDashCatBars(getDashFiltered()); }
+  });
+
+  ['filterStatus', 'filterSector', 'filterType'].forEach(id => {
+    $('#' + id).addEventListener('change', renderTransactions);
+  });
+  ['trxDateFrom', 'trxDateTo'].forEach(id => {
+    $('#' + id).addEventListener('change', renderTransactions);
+  });
+  $('#filterSearch').addEventListener('input', renderTransactions);
+
+  // Bank import
+  $('#browseBtn').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) handleBankFileImport(e.target.files[0]);
+  });
+  const dz = $('#dropzone');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', e => {
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleBankFileImport(e.dataTransfer.files[0]);
+  });
+  $('#importBtn').addEventListener('click', () => {
+    const text = $('#pasteArea').value;
+    const result = importBankStatement(text);
+    reportImportResult(result);
+    if (result && result.added > 0) $('#pasteArea').value = '';
+  });
+
+  // Alloc button delegation
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="alloc"]');
+    if (btn) openAllocModal(btn.dataset.id);
+  });
+
+  // Alloc modal — sector/category/entity changes
+  document.addEventListener('change', e => {
+    if (e.target.id === 'alloc-sector' && currentAllocDraft) {
+      currentAllocDraft.sectorId = e.target.value;
+      currentAllocDraft.categoryId = '';
+      currentAllocDraft.splits = [];
+      renderAllocModalBody();
+    }
+    if (e.target.id === 'alloc-category' && currentAllocDraft) {
+      currentAllocDraft.categoryId = e.target.value;
+      currentAllocDraft.splits = [];
+      renderAllocModalBody();
+    }
+    if (e.target.id === 'alloc-entity' && currentAllocDraft) {
+      currentAllocDraft.entityId = e.target.value;
+    }
+  });
+
+  // Splits live update
+  document.addEventListener('input', e => {
+    if (e.target.classList && e.target.classList.contains('alloc-split-input') && currentAllocDraft) {
+      updateAllocSplitsTotal();
+    }
+    if (e.target.id === 'alloc-notes' && currentAllocDraft) {
+      currentAllocDraft.notes = e.target.value;
+    }
+  });
+
+  $('#allocSaveBtn').addEventListener('click', saveAllocation);
+
+  // Tiers
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('#tiers-filter .subtab');
+    if (tab) { currentTiersTypeFilter = tab.dataset.type; renderTiers(); }
+  });
+  $('#tiersSearch').addEventListener('input', renderTiers);
+  $('#addTiersBtn').addEventListener('click', () => openTiersModal(null));
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="edit-tier"]');
+    if (btn) openTiersModal(btn.dataset.id);
+  });
+  $('#tiersSaveBtn').addEventListener('click', saveTier);
+  $('#tiersDeleteBtn').addEventListener('click', deleteTier);
+  $('#importTiersBtn').addEventListener('click', () => {
+    $('#csvFileInput').value = '';
+    $('#csvPasteArea').value = '';
+    $('#csvImportStatus').textContent = '';
+    openModal('csvModalBg');
+  });
+  $('#csvImportBtn').addEventListener('click', handleTiersCsvImport);
+
+  // Categories
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('[data-catsec]');
+    if (tab) { currentCatSectorTab = tab.dataset.catsec; renderCategories(); }
+  });
+  $('#addCatBtn').addEventListener('click', addCategory);
+  $('#newCatName').addEventListener('keydown', e => { if (e.key === 'Enter') addCategory(); });
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="del-cat"]');
+    if (btn) deleteCategory(btn.dataset.id);
+    const addSubBtn = e.target.closest('[data-action="add-subcat"]');
+    if (addSubBtn) addSubcategory(addSubBtn.dataset.cat);
+    const rmSubBtn = e.target.closest('[data-action="rm-subcat"]');
+    if (rmSubBtn) removeSubcategory(rmSubBtn.dataset.cat, parseInt(rmSubBtn.dataset.idx, 10));
+    const delSecBtn = e.target.closest('[data-action="del-sector"]');
+    if (delSecBtn) deleteSector(delSecBtn.dataset.id);
+    const renSecBtn = e.target.closest('[data-action="rename-sector"]');
+    if (renSecBtn) renameSector(renSecBtn.dataset.id);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (e.target.dataset && e.target.dataset.input === 'add-subcat') addSubcategory(e.target.dataset.cat);
+      if (e.target.id === 'newSectorName') addSector();
+    }
+  });
+
+  $('#addSectorBtn').addEventListener('click', addSector);
+
+  // Export
+  $('#exportTrxCsv').addEventListener('click', exportTransactionsCsv);
+  $('#exportTiersCsv').addEventListener('click', exportTiersCsv);
+  $('#exportAll').addEventListener('click', exportAllJson);
+  $('#restoreInput').addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) restoreFromJson(e.target.files[0]);
+  });
+  $('#resetData').addEventListener('click', resetConfig);
+  $('#wipeData').addEventListener('click', wipeAll);
+}
+
+// ============================================================
+// Initialisation
+// ============================================================
+async function loadApp() {
+  const config = await storageGet(STORAGE_KEYS.config);
+  const entities = await storageGet(STORAGE_KEYS.entities);
+  const transactions = await storageGet(STORAGE_KEYS.transactions);
+
+  if (config && entities && transactions) {
+    APP.config = config;
+    APP.entities = entities;
+    APP.transactions = transactions;
+  } else {
+    seedApp();
+    await persistAll();
+  }
+
+  wireEvents();
+  renderAll();
+}
+
+document.addEventListener('DOMContentLoaded', () => loadApp());
+// ============================================================
+// AUTHENTIFICATION & GESTION DES ACCÈS (CRM pattern)
+// ============================================================
+const STORAGE_KEY_USERS = 'tresorx-users-v1';
+const ROLES = {
+  admin:      { label: '👑 Admin / Propriétaire', allSectors: true, manageTiers: true, manageCategories: true, importExport: true, manageUsers: true },
+  manager:    { label: '📊 Chef d\'équipe',       allSectors: false, manageTiers: true, manageCategories: false, importExport: true, manageUsers: false },
+  consultant: { label: '👁 Consultant',            allSectors: false, manageTiers: false, manageCategories: false, importExport: false, manageUsers: false }
+};
+const ROLE_LABELS = { admin: '👑 Admin', manager: '📊 Manager', consultant: '👁 Consultant' };
+
+let appUsers = [];
+let ME = null; // current user session
+let currentEditUserId = null;
+const SESSION_KEY = 'tresorx-session-v1';
+
+const DEFAULT_USERS = [
+  { name: 'Adam Bouchaala',      email: 'a.bouchaala@advantryx.com', password: 'password', role: 'admin',   sectorIds: [],          active: true },
+  { name: 'Kawthar Ayedi',       email: 'k.ayedi@curaxai.com',      password: 'password', role: 'manager', sectorIds: ['pharma'],   active: true },
+  { name: 'Amir Rekhis',         email: 'a.rekhis@advantryx.com',   password: 'password', role: 'manager', sectorIds: ['textile'],  active: true },
+  { name: 'Assistante Admin',    email: 'admin@advantryx.com',       password: 'password', role: 'admin',   sectorIds: [],          active: true }
+];
+
+// Storage helpers with localStorage
+function loadUsers() {
+  const stored = storageGet(STORAGE_KEY_USERS);
+  if (stored && Array.isArray(stored) && stored.length) {
+    appUsers = stored;
+    return;
+  }
+  appUsers = DEFAULT_USERS.map(u => Object.assign({ id: genId('usr') }, u));
+  persistUsers();
+}
+
+function persistUsers() {
+  storageSet(STORAGE_KEY_USERS, appUsers);
+}
+
+function getUser(id) { return appUsers.find(u => u.id === id); }
+
+// ============================================================
+// Permissions helpers
+// ============================================================
+function getAllowedSectorIds() {
+  if (!ME) return [];
+  const roleDef = ROLES[ME.role];
+  if (roleDef && roleDef.allSectors) return APP.config.sectors.map(s => s.id);
+  return ME.sectorIds || [];
+}
+
+function canAccessSector(sectorId) {
+  if (!ME) return false;
+  if (ROLES[ME.role] && ROLES[ME.role].allSectors) return true;
+  return (ME.sectorIds || []).indexOf(sectorId) !== -1;
+}
+
+function hasPermission(perm) {
+  if (!ME) return false;
+  const roleDef = ROLES[ME.role];
+  return roleDef ? !!roleDef[perm] : false;
+}
+
+function accessFilter(transactions) {
+  if (!ME) return [];
+  if (hasPermission('allSectors')) return transactions;
+  const allowed = getAllowedSectorIds();
+  return transactions.filter(t => {
+    // Managers/consultants: only see transactions in their sectors (no unallocated)
+    if (!t.sectorId) return false;
+    return allowed.indexOf(t.sectorId) !== -1;
+  });
+}
+
+function accessFilterSectors(sectors) {
+  if (!ME) return [];
+  if (hasPermission('allSectors')) return sectors;
+  const allowed = getAllowedSectorIds();
+  return sectors.filter(s => allowed.indexOf(s.id) !== -1);
+}
+
+// ============================================================
+// LOGIN / LOGOUT (email + password, like CRM)
+// ============================================================
+function attemptLogin() {
+  const email = ($('#loginEmail').value || '').trim().toLowerCase();
+  const pwd = ($('#loginPwd').value || '').trim();
+  const errEl = $('#loginError');
+
+  if (!email) { errEl.textContent = 'Saisissez votre email.'; errEl.style.display = ''; return; }
+  if (!pwd) { errEl.textContent = 'Saisissez le mot de passe.'; errEl.style.display = ''; return; }
+
+  const user = appUsers.find(u => (u.email || '').toLowerCase() === email);
+  if (!user) { errEl.textContent = 'Aucun compte avec cet email.'; errEl.style.display = ''; return; }
+  if ((user.password || 'password') !== pwd) { errEl.textContent = 'Mot de passe incorrect.'; errEl.style.display = ''; return; }
+  if (user.active === false) { errEl.textContent = 'Ce compte est désactivé.'; errEl.style.display = ''; return; }
+
+  errEl.style.display = 'none';
+  ME = user;
+  storageSet(SESSION_KEY, ME.email);
+  showAppShell();
+}
+
+function logout() {
+  ME = null;
+  storageSet(SESSION_KEY, '');
+  $('#appShell').style.display = 'none';
+  $('#loginWrap').style.display = 'flex';
+  $('#loginPwd').value = '';
+  $('#loginError').style.display = 'none';
+}
+
+function showAppShell() {
+  $('#loginWrap').style.display = 'none';
+  $('#appShell').style.display = '';
+  updateUserBadge();
+  applyRoleVisibility();
+  switchSection('dashboard');
+}
+
+function updateUserBadge() {
+  if (!ME) return;
+  const initials = ME.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  $('#userAvatar').textContent = initials;
+  $('#userName').textContent = ME.name;
+  const roleDef = ROLES[ME.role];
+  const sectorInfo = roleDef && roleDef.allSectors
+    ? 'Tous secteurs'
+    : (ME.sectorIds || []).map(id => { const s = getSector(id); return s ? s.name : id; }).join(', ') || 'Aucun secteur';
+  $('#userRole').textContent = (ROLE_LABELS[ME.role] || ME.role) + ' · ' + sectorInfo;
+}
+
+function applyRoleVisibility() {
+  const navUsers = $('#nav-users');
+  if (navUsers) navUsers.style.display = hasPermission('manageUsers') ? '' : 'none';
+  const navExport = $('[data-section="export"]');
+  if (navExport) navExport.style.display = hasPermission('importExport') || hasPermission('manageUsers') ? '' : 'none';
+  // Disable add/edit buttons for categories if no permission
+  const addCatBtn = $('#addCatBtn');
+  if (addCatBtn) addCatBtn.style.display = hasPermission('manageCategories') ? '' : 'none';
+  const addSectorBtn = $('#addSectorBtn');
+  if (addSectorBtn) addSectorBtn.style.display = hasPermission('manageCategories') ? '' : 'none';
+}
+
+// ============================================================
+// UTILISATEURS — Rendu
+// ============================================================
+function renderUsers() {
+  const el = $('#users-table');
+  if (!appUsers.length) {
+    el.innerHTML = emptyState('Aucun utilisateur', 'Ajoutez un premier utilisateur.');
+    return;
+  }
+  const rows = appUsers.map(u => {
+    const roleDef = ROLES[u.role];
+    const sectorNames = roleDef && roleDef.allSectors
+      ? '<span class="muted">Tous</span>'
+      : (u.sectorIds || []).map(id => { const s = getSector(id); return s ? sectorBadgeHtml(s.id) : escapeHtml(id); }).join(' ') || '<span class="muted">—</span>';
+    const isSelf = ME && ME.id === u.id;
+    return `<tr>
+      <td style="font-weight:500;">${escapeHtml(u.name)}${isSelf ? ' <span class="small muted">(vous)</span>' : ''}</td>
+      <td class="small mono">${escapeHtml(u.email || '—')}</td>
+      <td>${ROLE_LABELS[u.role] || u.role}</td>
+      <td>${sectorNames}</td>
+      <td>${u.active !== false ? '<span style="color:var(--positive);">Actif</span>' : '<span class="muted">Inactif</span>'}</td>
+      <td><button class="btn btn-sm" type="button" data-action="edit-user" data-id="${u.id}">Modifier</button></td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table><thead><tr>
+    <th>Nom</th><th>Email</th><th>Rôle</th><th>Secteurs</th><th>Statut</th><th></th>
+  </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ============================================================
+// USER MODAL
+// ============================================================
+function openUserModal(userId) {
+  currentEditUserId = userId || null;
+  const isNew = !currentEditUserId;
+  const user = isNew ? null : getUser(currentEditUserId);
+  $('#userModalTitle').textContent = isNew ? 'Ajouter un utilisateur' : 'Modifier l\'utilisateur';
+  $('#userDeleteBtn').style.display = isNew ? 'none' : '';
+
+  const u = user || { name: '', email: '', password: '', role: 'manager', sectorIds: [], active: true };
+
+  const roleOptions = Object.keys(ROLES).map(r =>
+    `<option value="${r}" ${u.role === r ? 'selected' : ''}>${ROLE_LABELS[r]}</option>`).join('');
+
+  const sectorCheckboxes = APP.config.sectors.map(s => {
+    const checked = (u.sectorIds || []).indexOf(s.id) !== -1 ? 'checked' : '';
+    return `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+      <input type="checkbox" class="user-sector-cb" value="${s.id}" ${checked}>
+      ${sectorBadgeHtml(s.id)}
+    </label>`;
+  }).join('');
+
+  const isAllSectors = ROLES[u.role] && ROLES[u.role].allSectors;
+
+  $('#userModalBody').innerHTML = `
+    <div class="field-row">
+      <div class="field">
+        <label for="user-name">Nom complet *</label>
+        <input type="text" id="user-name" value="${escapeHtml(u.name)}" required>
+      </div>
+      <div class="field">
+        <label for="user-email">Email *</label>
+        <input type="email" id="user-email" value="${escapeHtml(u.email || '')}" placeholder="prenom.nom@advantryx.com" required>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="user-role">Rôle</label>
+        <select id="user-role">${roleOptions}</select>
+      </div>
+      <div class="field">
+        <label for="user-password">Mot de passe</label>
+        <input type="text" id="user-password" value="" placeholder="${isNew ? 'Obligatoire' : 'Laisser vide = inchangé'}">
+      </div>
+    </div>
+    <div class="field" id="user-sectors-field" style="${isAllSectors ? 'display:none;' : ''}">
+      <label>Secteurs accessibles <span class="small muted">(Manager / Consultant)</span></label>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">${sectorCheckboxes}</div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="user-active" ${u.active !== false ? 'checked' : ''}> Compte actif</label>
+    </div>
+  `;
+
+  $('#user-role').addEventListener('change', function() {
+    const rd = ROLES[this.value];
+    const sf = $('#user-sectors-field');
+    if (sf) sf.style.display = rd && rd.allSectors ? 'none' : '';
+  });
+
+  openModal('userModalBg');
+}
+
+function saveUser() {
+  const name = ($('#user-name').value || '').trim();
+  const email = ($('#user-email').value || '').trim().toLowerCase();
+  if (!name || !email) { showToast('Nom et email obligatoires.'); return; }
+  const password = ($('#user-password').value || '').trim();
+  const isNew = !currentEditUserId;
+  if (isNew && !password) { showToast('Mot de passe obligatoire pour un nouvel utilisateur.'); return; }
+
+  // Check duplicate email
+  const dup = appUsers.find(u => u.email.toLowerCase() === email && u.id !== currentEditUserId);
+  if (dup) { showToast('Un compte avec cet email existe déjà.'); return; }
+
+  const role = $('#user-role').value;
+  const sectorIds = $all('.user-sector-cb:checked').map(cb => cb.value);
+  const active = $('#user-active').checked;
+
+  if (currentEditUserId) {
+    const user = getUser(currentEditUserId);
+    if (user) {
+      user.name = name;
+      user.email = email;
+      if (password) user.password = password;
+      user.role = role;
+      user.sectorIds = sectorIds;
+      user.active = active;
+      if (ME && ME.id === user.id) {
+        ME = user;
+        updateUserBadge();
+        applyRoleVisibility();
+      }
+    }
+  } else {
+    appUsers.push({ id: genId('usr'), name, email, password, role, sectorIds, active });
+  }
+
+  persistUsers();
+  closeModal('userModalBg');
+  currentEditUserId = null;
+  renderUsers();
+  showToast(isNew ? 'Utilisateur ajouté.' : 'Utilisateur modifié.');
+}
+
+function deleteUser() {
+  if (!currentEditUserId) return;
+  const user = getUser(currentEditUserId);
+  if (!user) return;
+  if (ME && ME.id === user.id) { showToast('Vous ne pouvez pas supprimer votre propre compte.'); return; }
+  const admins = appUsers.filter(u => u.role === 'admin' && u.active !== false);
+  if (user.role === 'admin' && admins.length <= 1) { showToast('Impossible de supprimer le dernier admin.'); return; }
+  if (!confirm(`Supprimer « ${user.name} » ?`)) return;
+  appUsers = appUsers.filter(u => u.id !== currentEditUserId);
+  persistUsers();
+  closeModal('userModalBg');
+  currentEditUserId = null;
+  renderUsers();
+  showToast('Utilisateur supprimé.');
+}
+
+// ============================================================
+// ACCESS PATCHES — filter rendering by allowed sectors
+// ============================================================
+const _origGetDashFiltered = getDashFiltered;
+getDashFiltered = function() { return accessFilter(_origGetDashFiltered()); };
+
+const _origGetFilteredTransactions = getFilteredTransactions;
+getFilteredTransactions = function() { return accessFilter(_origGetFilteredTransactions()); };
+
+const _origPopulateFilterSectorOptions = populateFilterSectorOptions;
+populateFilterSectorOptions = function() {
+  const sel = $('#filterSector');
+  const current = sel.value || 'all';
+  const sectors = accessFilterSectors(APP.config.sectors);
+  sel.innerHTML = '<option value="all">Tous secteurs</option>'
+    + sectors.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
+    + '<option value="none">Sans secteur</option>';
+  if ($all('option', sel).some(o => o.value === current)) sel.value = current;
+};
+
+const _origRenderDashMonthlyTable = renderDashMonthlyTable;
+renderDashMonthlyTable = function(filtered) {
+  const allSectors = APP.config.sectors;
+  APP.config.sectors = accessFilterSectors(allSectors);
+  _origRenderDashMonthlyTable(filtered);
+  APP.config.sectors = allSectors;
+};
+
+const _origRenderDashSectorBars = renderDashSectorBars;
+renderDashSectorBars = function(filtered) {
+  const allSectors = APP.config.sectors;
+  APP.config.sectors = accessFilterSectors(allSectors);
+  _origRenderDashSectorBars(filtered);
+  APP.config.sectors = allSectors;
+};
+
+const _origRenderCatSectorTabs = renderCatSectorTabs;
+renderCatSectorTabs = function() {
+  const allowed = accessFilterSectors(APP.config.sectors);
+  if (!currentCatSectorTab || !allowed.find(s => s.id === currentCatSectorTab)) {
+    currentCatSectorTab = allowed.length ? allowed[0].id : null;
+  }
+  const el = $('#cat-sector-tabs');
+  el.innerHTML = allowed.map(s =>
+    `<div class="subtab ${currentCatSectorTab === s.id ? 'active' : ''}" data-catsec="${s.id}">${escapeHtml(s.name)}</div>`
+  ).join('');
+};
+
+const _origRenderDashCatFilter = renderDashCatFilter;
+renderDashCatFilter = function() {
+  const el = $('#dash-cat-filter');
+  if (!currentDashCatSector) currentDashCatSector = 'all';
+  const allowed = accessFilterSectors(APP.config.sectors);
+  const tabs = [{ id: 'all', name: 'Tous' }, ...allowed];
+  el.innerHTML = tabs.map(s =>
+    `<div class="subtab ${currentDashCatSector === s.id ? 'active' : ''}" data-dashcat="${s.id}">${escapeHtml(s.name)}</div>`
+  ).join('');
+};
+
+const _origRenderAllocModalBody = renderAllocModalBody;
+renderAllocModalBody = function() {
+  _origRenderAllocModalBody();
+  const sel = $('#alloc-sector');
+  if (sel && !hasPermission('allSectors')) {
+    const allowed = getAllowedSectorIds();
+    $all('option', sel).forEach(opt => {
+      if (opt.value && allowed.indexOf(opt.value) === -1) opt.remove();
+    });
+  }
+};
+
+const _origRenderTicker = renderTicker;
+renderTicker = function() {
+  const filtered = accessFilter(APP.transactions);
+  const tot = computeTotals(filtered);
+  $('#tk-recettes').textContent = formatAmount(tot.recettes);
+  $('#tk-depenses').textContent = formatAmount(tot.depenses);
+  $('#tk-solde').textContent = formatAmount(tot.solde);
+  $('#tk-nonalloue').textContent = String(tot.nonAlloue);
+  const navUnalloc = $('#nav-unalloc');
+  const showUnalloc = hasPermission('allSectors');
+  navUnalloc.textContent = String(tot.nonAlloue);
+  navUnalloc.style.display = showUnalloc && tot.nonAlloue > 0 ? '' : 'none';
+  // Hide non-alloué ticker chip for managers
+  const tkNonAlloueChip = $('#tk-nonalloue').closest('.chip');
+  if (tkNonAlloueChip) tkNonAlloueChip.style.display = showUnalloc ? '' : 'none';
+  $('#nav-tiers-count').textContent = String(APP.entities.length);
+  const dates = filtered.map(t => dateKey(t.dateOp)).filter(d => d !== '0000-00-00').sort();
+  $('#sidebar-period').textContent = dates.length
+    ? formatDateFr(dates[0]) + ' → ' + formatDateFr(dates[dates.length - 1]) : '—';
+};
+
+const _origSwitchSection = switchSection;
+switchSection = function(name) {
+  if (name === 'users') {
+    if (!hasPermission('manageUsers')) return;
+    PAGE_INFO.users = { title: 'Utilisateurs', lead: "Gérez les comptes, rôles et accès par secteur." };
+  }
+  _origSwitchSection(name);
+  if (name === 'users') renderUsers();
+};
+
+const _origRenderAll = renderAll;
+renderAll = function() {
+  _origRenderAll();
+  if (currentSection === 'users') renderUsers();
+};
+
+// ============================================================
+// REPLACE loadApp — proper async init
+// ============================================================
+loadApp = async function() {
+  // 1. Load data from localStorage
+  const config = storageGet(STORAGE_KEYS.config);
+  const entities = storageGet(STORAGE_KEYS.entities);
+  const transactions = storageGet(STORAGE_KEYS.transactions);
+  if (config && entities && transactions) {
+    APP.config = config;
+    APP.entities = entities;
+    APP.transactions = transactions;
+  } else {
+    seedApp();
+    persistAll();
+  }
+
+  // 2. Load users
+  loadUsers();
+
+  // 3. Wire ALL events (including auth)
+  wireEvents();
+
+  // Auth events
+  $('#loginBtn').addEventListener('click', attemptLogin);
+  $('#loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+  $('#loginPwd').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+  $('#logoutBtn').addEventListener('click', logout);
+
+  // User management
+  $('#addUserBtn').addEventListener('click', () => openUserModal(null));
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="edit-user"]');
+    if (btn) openUserModal(btn.dataset.id);
+  });
+  $('#userSaveBtn').addEventListener('click', saveUser);
+  $('#userDeleteBtn').addEventListener('click', deleteUser);
+
+  // 4. Check for saved session (auto-login on refresh)
+  const savedEmail = storageGet(SESSION_KEY);
+  if (savedEmail) {
+    const savedUser = appUsers.find(u => u.email.toLowerCase() === savedEmail.toLowerCase() && u.active !== false);
+    if (savedUser) {
+      ME = savedUser;
+      showAppShell();
+      return;
+    }
+  }
+
+  // 5. No saved session — show login
+  $('#loginWrap').style.display = 'flex';
+  $('#appShell').style.display = 'none';
+};
+// ============================================================
+// GOOGLE SHEETS SYNC — tout est sauvegardé, tout est récupéré
+// ============================================================
+const TRESORX_GS_URL_KEY = 'tresorx-gs-url-v1';
+const TRESORX_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLXY_cV0AV9Hw5_UX4-ZAhm5Q3zs8lWGD1Se1WhOLrOJXMsmxoWcB7Lf5LFdxqgyKzGA/exec';
+let _gsUrlCache = TRESORX_APPS_SCRIPT_URL;
+
+async function getGSUrl() {
+  try {
+    const r = await storageGet(TRESORX_GS_URL_KEY);
+    return r || TRESORX_APPS_SCRIPT_URL;
+  } catch(e) { return TRESORX_APPS_SCRIPT_URL; }
+}
+async function setGSUrl(url) {
+  try { await storageSet(TRESORX_GS_URL_KEY, url || ''); } catch(e) {}
+}
+function useGS() { return _gsUrlCache.startsWith('https://script.google.com/macros/s/'); }
+
+async function apiGet(action) {
+  const res = await fetch(_gsUrlCache + '?action=' + action);
+  const txt = await res.text();
+  try { const d = JSON.parse(txt); if (!d.ok) throw new Error(d.error || action); return d.data; }
+  catch(e) { throw new Error('Réponse invalide (' + action + '): ' + txt.substring(0, 120)); }
+}
+async function apiPost(body) {
+  const res = await fetch(_gsUrlCache, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) });
+  const txt = await res.text();
+  try { const d = JSON.parse(txt); if (!d.ok) throw new Error(d.error || body.action); return d.data; }
+  catch(e) { throw new Error('Réponse invalide (' + body.action + '): ' + txt.substring(0, 120)); }
+}
+
+// ── GS ALERT ─────────────────────────────────────────────────────────────────
+function showGSAlert(msg, type) {
+  const el = $('#gsAlert');
+  if (!el) return;
+  el.style.display = 'block';
+  const colors = { ok: ['var(--positive-soft)', 'var(--positive)', '#a7d8c4'], warn: ['var(--warning-soft)', 'var(--warning)', '#f5d9a0'], err: ['var(--negative-soft)', 'var(--negative)', '#f5c6c0'] };
+  const c = colors[type] || colors.err;
+  el.style.background = c[0]; el.style.color = c[1]; el.style.border = '1px solid ' + c[2];
+  el.innerHTML = msg;
+}
+
+// ── PUSH TO SHEETS (full replace per data type) ──────────────────────────────
+// These run in background — never block UI. Errors logged silently.
+
+let _gsSyncTimer = null;
+function gsDebouncedFullSync() {
+  // Debounce: wait 800ms after last change before syncing everything
+  clearTimeout(_gsSyncTimer);
+  _gsSyncTimer = setTimeout(() => gsFullPush(), 800);
+}
+
+async function gsFullPush() {
+  if (!useGS()) return;
+  try {
+    await apiPost({
+      action: 'bulkSync',
+      config: APP.config,
+      users: appUsers.map(u => ({ ...u, sectorIds: u.sectorIds || [] })),
+      entities: APP.entities,
+      transactions: APP.transactions.map(t => ({ ...t, splits: t.splits || [] }))
+    });
+  } catch(e) {
+    console.warn('GS full push failed:', e.message);
+  }
+}
+
+// ── PULL FROM SHEETS ─────────────────────────────────────────────────────────
+async function gsPullAll() {
+  if (!useGS()) return false;
+  try {
+    const [trx, ent, users, cfg] = await Promise.all([
+      apiGet('getTransactions'),
+      apiGet('getEntities'),
+      apiGet('getUsers'),
+      apiGet('getConfig')
+    ]);
+    let changed = false;
+    if (trx && trx.length > 0) { APP.transactions = trx.map(t => ({...t, dateOp: normDate(t.dateOp), dateVal: normDate(t.dateVal)})); _origPersistTransactions(); changed = true; }
+    if (ent && ent.length > 0) { APP.entities = ent; _origPersistEntities(); changed = true; }
+    if (users && users.length > 0) {
+      appUsers = users.map(u => { if (!u.id) u.id = genId('usr'); return u; });
+      _origPersistUsers();
+      changed = true;
+    }
+    if (cfg && cfg.sectors) { APP.config = cfg; _origPersistConfig(); changed = true; }
+
+    // Pull HR employees and merge
+    await pullHREmployees();
+    changed = true;
+
+    return changed;
+  } catch(e) {
+    console.warn('GS pull failed:', e.message);
+    return false;
+  }
+}
+
+// ── HR EMPLOYEES — pull from HR Sheet and merge into entities ─────────────────
+async function pullHREmployees() {
+  if (!useGS()) return;
+  try {
+    const hrList = await apiGet('getHREmployees');
+    if (!hrList || !hrList.length) return;
+
+    // Remove old HR-sourced entities
+    APP.entities = APP.entities.filter(e => e.source !== 'hr');
+
+    // Add fresh HR employees
+    hrList.forEach(emp => {
+      if (!emp.name) return;
+      // Check if already exists (manually added) by email match
+      const existingByEmail = emp.email ? APP.entities.find(e => e.email && e.email.toLowerCase() === emp.email.toLowerCase() && e.type === 'employe') : null;
+      if (existingByEmail) {
+        // Update existing with HR data but keep TrésorX fields
+        existingByEmail.displayName = emp.name;
+        existingByEmail.poste = emp.poste || existingByEmail.poste;
+        existingByEmail.salaireBase = emp.salary || existingByEmail.salaireBase;
+        existingByEmail.phone = emp.phone || existingByEmail.phone;
+        existingByEmail.city = emp.city || existingByEmail.city;
+        existingByEmail.source = 'hr';
+        return;
+      }
+      // Add as new entity
+      APP.entities.push({
+        id: genId('tier'),
+        type: 'employe',
+        displayName: emp.name,
+        companyName: 'AdvantryX Group',
+        firstName: '',
+        lastName: '',
+        reference: emp.cin || '',
+        entityCode: '',
+        email: emp.email || '',
+        phone: emp.phone || '',
+        city: emp.city || '',
+        governorate: '',
+        taxId: emp.cin || '',
+        notes: (emp.department ? 'Dept: ' + emp.department : '') + (emp.startDate ? ' · Embauche: ' + emp.startDate : ''),
+        sectorId: '',
+        poste: emp.poste || '',
+        salaireBase: emp.salary || 0,
+        source: 'hr' // marker: managed from HR platform
+      });
+    });
+    _origPersistEntities();
+  } catch(e) {
+    console.warn('HR pull failed:', e.message);
+  }
+}
+
+// ── PATCH ALL persist functions to trigger GS sync ───────────────────────────
+const _origPersistTransactions = persistTransactions;
+persistTransactions = async function() {
+  await _origPersistTransactions();
+  gsDebouncedFullSync();
+};
+
+const _origPersistEntities = persistEntities;
+persistEntities = async function() {
+  await _origPersistEntities();
+  gsDebouncedFullSync();
+};
+
+const _origPersistConfig = persistConfig;
+persistConfig = async function() {
+  await _origPersistConfig();
+  gsDebouncedFullSync();
+};
+
+const _origPersistUsers = persistUsers;
+persistUsers = async function() {
+  await _origPersistUsers();
+  gsDebouncedFullSync();
+};
+
+const _origPersistAll = persistAll;
+persistAll = async function() {
+  await _origPersistAll();
+  gsDebouncedFullSync();
+};
+
+// ── UI: Connect / Disconnect / Sync ──────────────────────────────────────────
+function updateGSUI() {
+  const syncBtn = $('#btnSyncGS');
+  if (syncBtn) syncBtn.style.display = useGS() ? '' : 'none';
+}
+
+async function connectGS() {
+  if (!hasPermission('manageUsers')) { showToast('Accès refusé.'); return; }
+  const url = ($('#cfgGsUrl').value || '').trim();
+  const st = $('#gsStatus');
+
+  if (!url) { await setGSUrl(''); _gsUrlCache = ''; showGSAlert('URL supprimée.', 'warn'); updateGSUI(); return; }
+  if (!url.startsWith('https://script.google.com/macros/s/')) {
+    showGSAlert('URL invalide. Doit commencer par https://script.google.com/macros/s/', 'err'); return;
+  }
+
+  await setGSUrl(url);
+  _gsUrlCache = url;
+  st.innerHTML = '<span style="color:var(--warning);">⏳ Test 1/3 — Ping…</span>';
+
+  try {
+    await apiGet('ping');
+    st.innerHTML = '<span style="color:var(--warning);">⏳ Test 2/3 — Lecture utilisateurs…</span>';
+    const users = await apiGet('getUsers');
+    st.innerHTML = '<span style="color:var(--warning);">⏳ Test 3/3 — Lecture données…</span>';
+    const [trx, ent, cfg] = await Promise.all([apiGet('getTransactions'), apiGet('getEntities'), apiGet('getConfig')]);
+
+    // Sheets has data → import it
+    const sheetHasData = (trx && trx.length > 0) || (ent && ent.length > 0) || (users && users.length > 0);
+    if (sheetHasData) {
+      if (trx && trx.length > 0) { APP.transactions = trx.map(t => ({...t, dateOp: normDate(t.dateOp), dateVal: normDate(t.dateVal)})); await _origPersistTransactions(); }
+      if (ent && ent.length > 0) { APP.entities = ent; await _origPersistEntities(); }
+      if (users && users.length > 0) { appUsers = users.map(u => { if (!u.id) u.id = genId('usr'); return u; }); await _origPersistUsers(); }
+      if (cfg && cfg.sectors) { APP.config = cfg; await _origPersistConfig(); }
+    } else {
+      // Sheets empty → push local data
+      st.innerHTML = '<span style="color:var(--warning);">⏳ Envoi des données locales…</span>';
+      await gsFullPush();
+    }
+
+    const c = (APP.transactions.length) + ' trx, ' + (APP.entities.length) + ' tiers, ' + (appUsers.length) + ' users';
+    st.innerHTML = '<span style="color:var(--positive);">✅ Connecté ! ' + c + '</span>';
+    showGSAlert('✅ Google Sheets connecté. Toute modification sera synchronisée automatiquement.', 'ok');
+    updateGSUI();
+    renderAll();
+  } catch(e) {
+    const hint = e.message.includes('Tab')
+      ? '<br><small>👉 Exécutez <strong>setupSheets()</strong> dans Apps Script.</small>'
+      : '<br><small>👉 Vérifiez le déploiement et le SHEET_ID.</small>';
+    st.innerHTML = '<span style="color:var(--negative);">❌ ' + escapeHtml(e.message) + '</span>';
+    showGSAlert('❌ ' + escapeHtml(e.message) + hint, 'err');
+  }
+}
+
+function disconnectGS() {
+  if (!hasPermission('manageUsers')) { showToast('Accès refusé.'); return; }
+  if (!confirm('Déconnecter Google Sheets ? Les données restent localement.')) return;
+  setGSUrl(''); _gsUrlCache = '';
+  $('#cfgGsUrl').value = '';
+  showGSAlert('Déconnecté. Données conservées localement.', 'warn');
+  updateGSUI();
+}
+
+async function syncGS() {
+  if (!useGS()) { showToast('Google Sheets non configuré.'); return; }
+  const st = $('#gsStatus');
+  st.innerHTML = '<span style="color:var(--warning);">⏳ Synchronisation…</span>';
+  const pulled = await gsPullAll();
+  if (pulled) {
+    st.innerHTML = '<span style="color:var(--positive);">✅ Synchronisé depuis Sheets.</span>';
+    showToast('Données synchronisées.');
+    renderAll();
+  } else {
+    // Nothing on Sheets, push local
+    await gsFullPush();
+    st.innerHTML = '<span style="color:var(--positive);">✅ Données envoyées vers Sheets.</span>';
+    showToast('Données envoyées vers Sheets.');
+  }
+}
+
+// ── PATCH loadApp: load GS URL + wire buttons + auto-sync on login ───────────
+const _origLoadApp3 = loadApp;
+loadApp = async function() {
+  // 1. Load base app (data + users + wire events + auth events)
+  await _origLoadApp3();
+
+  // 2. Set GS URL from hardcoded constant (always connected)
+  _gsUrlCache = TRESORX_APPS_SCRIPT_URL;
+  const cfgEl = $('#cfgGsUrl');
+  if (cfgEl) cfgEl.value = _gsUrlCache;
+  updateGSUI();
+
+  // 3. Wire GS buttons
+  $('#btnConnectGS').addEventListener('click', connectGS);
+  $('#btnDisconnectGS').addEventListener('click', disconnectGS);
+  $('#btnSyncGS').addEventListener('click', syncGS);
+
+  // 4. Always pull from Google Sheets on startup (source of truth)
+  if (useGS()) {
+    try {
+      const pulled = await gsPullAll();
+      if (pulled) {
+        // Reload users list in case GS had updated users
+        // Re-check saved session with fresh user list
+        const savedEmail = await storageGet(SESSION_KEY);
+        if (savedEmail && ME) {
+          const freshUser = appUsers.find(u => u.email.toLowerCase() === savedEmail.toLowerCase() && u.active !== false);
+          if (freshUser) {
+            ME = freshUser;
+            updateUserBadge();
+            applyRoleVisibility();
+          }
+        }
+        renderAll();
+      }
+    } catch(e) { console.warn('GS startup sync:', e.message); }
+  }
+
+  // 5. Patch showAppShell to also sync on login
+  const _origShowAppShell2 = showAppShell;
+  showAppShell = async function() {
+    _origShowAppShell2();
+    if (useGS()) {
+      try {
+        const pulled = await gsPullAll();
+        if (pulled) renderAll();
+      } catch(e) { console.warn('GS login sync:', e.message); }
+    }
+  };
+};
+
+</script>
+</body>
+</html>
